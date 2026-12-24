@@ -1,0 +1,113 @@
+name: Update data and publish
+
+# Checks the official sources every six hours, commits data/mers.json when it
+# changes, and publishes the site to GitHub Pages.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *' # 00:17, 06:17, 12:17 and 18:17 UTC
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      allow_large_change:
+        description: Publish even if the global total moved more than the safety limits allow
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # commit the data file
+  issues: write # report a failing update
+  pages: write # publish the site
+  id-token: write
+
+concurrency:
+  group: update-and-publish
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FAILURE_ISSUE: Automatic data update is failing
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Run tests
+        run: npm test
+
+      - name: Fetch and check the data
+        id: data
+        env:
+          ALLOW_LARGE_CHANGE: ${{ inputs.allow_large_change && '1' || '0' }}
+        run: node scripts/update.mjs
+
+      - name: Commit the data file
+        if: steps.data.outputs.commit == 'true'
+        env:
+          MESSAGE: ${{ steps.data.outputs.message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mers.json data/ref-countries.json
+          git commit -m "$MESSAGE"
+          git push || { git pull --rebase && git push; }
+
+      - name: Check whether GitHub Pages is switched on
+        id: pages
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The site was not published: in Settings > Pages, set Source to GitHub Actions."
+          fi
+
+      - name: Assemble the site
+        if: steps.pages.outputs.enabled == 'true'
+        run: node scripts/build-site.mjs _site
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.enabled == 'true'
+        with:
+          path: _site
+
+      - name: Open an issue if the update failed
+        if: failure()
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$FAILURE_ISSUE\"" --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$FAILURE_ISSUE" --body "The update run failed, so the site keeps showing its last good data.
+
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          This issue closes by itself when an update succeeds again."
+          fi
+
+      - name: Close the failure issue once updates work again
+        if: success()
+        run: |
+          for number in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$FAILURE_ISSUE\"" --json number --jq '.[].number'); do
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Updates are working again."
+          done
+
+  publish:
+    needs: update
+    if: needs.update.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
