@@ -33,6 +33,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       pages: ${{ steps.pages.outputs.enabled }}
+      changed: ${{ steps.data.outputs.changed }}
+      indexnow: ${{ steps.site.outputs.indexnow }}
     env:
       GH_TOKEN: ${{ github.token }}
       FAILURE_ISSUE: Automatic data update is failing
@@ -78,6 +80,7 @@ jobs:
           fi
 
       - name: Assemble the site
+        id: site
         if: steps.pages.outputs.enabled == 'true'
         run: node scripts/build-site.mjs _site
 
@@ -120,3 +123,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # IndexNow is how Bing and other search engines are told that pages changed.
+      # It is sent when the figures changed or the site itself was changed, never
+      # on a routine check, and a failure here does not fail the run.
+      - name: Tell search engines that the pages changed
+        if: needs.update.outputs.indexnow != '' && (needs.update.outputs.changed == 'true' || github.event_name != 'schedule')
+        continue-on-error: true
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          KEY: ${{ needs.update.outputs.indexnow }}
+        run: |
+          host=$(echo "$SITE" | sed -E 's#^https?://([^/]+).*#\1#')
+          curl -sS -o /dev/null -w "IndexNow: HTTP %{http_code}\n" --max-time 30 \
+            -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "{\"host\":\"$host\",\"key\":\"$KEY\",\"keyLocation\":\"${SITE}${KEY}.txt\",\"urlList\":[\"${SITE}\",\"${SITE}mers/\",\"${SITE}it/\",\"${SITE}it/mers/\"]}"

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { resolveAddresses, finishHtml } from '../scripts/build-site.mjs';
+import { resolveAddresses, renderPage, structuredData, sitemap, llmsTxt, PAGES } from '../scripts/build-site.mjs';
+import { createText } from '../assets/format.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const auto = { siteUrl: 'auto', repository: 'auto' };
@@ -35,11 +36,83 @@ test('outside GitHub nothing is guessed', () => {
   });
 });
 
-test('the published page gets absolute sharing addresses', () => {
-  const html = finishHtml(readFileSync(join(root, 'index.html'), 'utf8'), 'https://some-org.github.io/');
-  assert.match(html, /<meta property="og:image" content="https:\/\/some-org\.github\.io\/assets\/social-card\.png">/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/some-org\.github\.io\/">/);
-  assert.throws(() => finishHtml('<html></html>', 'https://x/'), /sharing image tag not found/);
+const template = readFileSync(join(root, 'index.html'), 'utf8');
+const sets = Object.fromEntries(['covid', 'mers'].map((virus) => [virus, JSON.parse(readFileSync(join(root, 'data', `${virus}.json`), 'utf8'))]));
+const context = { siteUrl: 'https://some-org.github.io/', base: '/', sets };
+const page = (path) => PAGES.find((p) => p.path === path);
+
+test('the site has one page per language and virus', () => {
+  assert.deepEqual(PAGES.map((p) => p.path), ['', 'mers/', 'it/', 'it/mers/']);
+});
+
+test('each page states its language, address and alternates', () => {
+  for (const p of PAGES) {
+    const html = renderPage(template, p, context);
+    assert.match(html, new RegExp(`<html lang="${p.lang}" data-virus="${p.virus}" data-base="/">`), p.path);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://some-org\\.github\\.io/${p.path}">`), p.path);
+    const other = p.virus === 'mers' ? 'mers/' : '';
+    assert.match(html, new RegExp(`hreflang="en" href="https://some-org\\.github\\.io/${other}"`));
+    assert.match(html, new RegExp(`hreflang="it" href="https://some-org\\.github\\.io/it/${other}"`));
+    assert.match(html, new RegExp(`hreflang="x-default" href="https://some-org\\.github\\.io/${other}"`));
+    assert.match(html, /<meta property="og:image" content="https:\/\/some-org\.github\.io\/assets\/social-card\.png">/);
+    // Files are addressed from the site root, so they work from pages in folders.
+    assert.doesNotMatch(html, /(?:href|src)="(?:assets|data)\//, p.path);
+    assert.match(html, /<script type="module" src="\/assets\/app\.js">/);
+  }
+  assert.throws(() => renderPage('<html lang="en"></html>', PAGES[0], context), /not found/);
+});
+
+test('titles, descriptions and headlines carry the current figures in the page itself', () => {
+  const english = renderPage(template, page(''), context);
+  assert.match(english, /<title>Coronavirus Tracker – COVID-19 and MERS Cases by Country<\/title>/);
+  assert.match(english, /<meta name="description" content="236,453 COVID-19 cases reported worldwide in the 28 days to 6 Dec 2026, and 4 MERS cases in the last 90 days\./);
+  assert.match(english, /<h1 id="headline">236,453 COVID-19 cases reported worldwide in the 28 days to 6(?:\u00a0| )Dec(?:\u00a0| )2026<\/h1>/);
+  assert.match(english, /<h3>How many MERS cases are there\?<\/h3><p>4 MERS cases were reported worldwide in the last 90 days, and 14 in 2026\. Since 2012, 2,649 cases have been reported in 27 countries\./);
+  assert.match(english, /Brazil \(164,667\), United Kingdom \(14,188\)/);
+  assert.match(english, /<p[^>]*id="lead-note">Many countries have reduced testing/);
+
+  const mers = renderPage(template, page('mers/'), context);
+  assert.match(mers, /<title>MERS Tracker – Latest MERS-CoV Cases and Map by Country<\/title>/);
+  assert.match(mers, /<h1 id="headline">4 MERS cases worldwide in the last 90 days<\/h1>/);
+  assert.match(mers, /id="tab-mers"[^>]*aria-selected="true"/);
+  assert.match(mers, /<h2 id="about-heading">What MERS is<\/h2>/);
+
+  const italian = renderPage(template, page('it/mers/'), context);
+  assert.match(italian, /<title>MERS Tracker – Casi di MERS-CoV per paese, mappa e dati<\/title>/);
+  assert.match(italian, /<h1 id="headline">4 casi di MERS nel mondo negli ultimi 90 giorni<\/h1>/);
+  assert.match(italian, /<h2 id="answers-heading" data-i18n="qa\.heading">Domande e risposte<\/h2>/);
+  assert.match(italian, /data-lang="it" aria-pressed="true"/);
+  assert.match(italian, /<a id="lang-en" href="\/mers\/"/);
+  assert.match(italian, /<a class="brand__name" href="\/it\/">/);
+});
+
+test('structured data describes the page, both datasets and the questions answered', () => {
+  const html = renderPage(template, page('it/'), context);
+  const json = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)[1];
+  const graph = JSON.parse(json)['@graph'];
+  assert.deepEqual(graph.map((node) => node['@type']), ['WebSite', 'WebPage', 'Dataset', 'Dataset', 'FAQPage']);
+  assert.equal(graph[1].inLanguage, 'it');
+  assert.equal(graph[2].license, 'https://creativecommons.org/licenses/by/4.0/');
+  assert.equal(graph[2].creator.name, 'World Health Organization');
+  assert.equal(graph[2].temporalCoverage, '2020-01-05/2026-12-06');
+  assert.equal(graph[2].distribution[0].contentUrl, 'https://some-org.github.io/data/covid.json');
+  assert.equal(graph[4].mainEntity.length, 7);
+  // The questions in the data are the ones shown on the page.
+  const T = createText('it');
+  for (const question of structuredData(page('it/'), context, T)['@graph'][4].mainEntity) {
+    assert.ok(html.includes(`<h3>${question.name}</h3>`), question.name);
+  }
+});
+
+test('the sitemap and the summary for AI assistants list every page', () => {
+  const map = sitemap('https://some-org.github.io/', '2026-12-25');
+  for (const p of PAGES) assert.ok(map.includes(`<loc>https://some-org.github.io/${p.path}</loc>`), p.path);
+  assert.equal(map.match(/<lastmod>2026-12-25<\/lastmod>/g).length, 4);
+  const llms = llmsTxt(context);
+  assert.match(llms, /^# Coronavirus Tracker\n\n> Independent/);
+  assert.match(llms, /779,835,441 cases and 7,120,217 deaths/);
+  assert.match(llms, /\(https:\/\/some-org\.github\.io\/it\/mers\/\)/);
+  assert.match(llms, /credit WHO as the source/);
 });
 
 test('no account or site address is written in the published sources', () => {

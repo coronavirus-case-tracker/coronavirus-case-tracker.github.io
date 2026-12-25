@@ -18,6 +18,21 @@ No address is written in the code. When the site is published, `scripts/build-si
 - `"siteUrl"`: `"auto"`, or the full address of a custom domain.
 - `"repository"`: `"auto"`, an address of your choice, or `""` to leave out the links to the source code.
 
+## Search engines and AI assistants
+
+The site is built as four pages, each with its own address, title and description: `/` (COVID-19 and overview), `/mers/`, `/it/` and `/it/mers/`. Switching virus or language on the page moves between these addresses.
+
+`scripts/build-site.mjs` writes the latest figures into each page's HTML: the headline, a set of questions and answers, and the background text. Search engines and AI assistants that do not run scripts therefore read the real numbers, with their dates and source. The sentences come from `assets/content.js`, which the page uses too, so both always say the same thing.
+
+The build also writes:
+
+- `sitemap.xml` and `robots.txt`, which lets every crawler in;
+- structured data (schema.org) in each page: the site, the page, the two datasets with their licence and source, and the questions answered;
+- `llms.txt`, a plain summary with the current figures for AI assistants. This is a young convention and not every assistant reads it;
+- a key file for [IndexNow](https://www.indexnow.org/). After the site is published with new figures or changes, the workflow tells IndexNow, which passes it on to Bing and other search engines. The key is `indexNowKey` in `site.config.json`; it is public by design. Remove it to switch this off.
+
+Two things only the owner of the site can do, and they matter most for a new site: add it to [Google Search Console](https://search.google.com/search-console) and to [Bing Webmaster Tools](https://www.bing.com/webmasters), and submit `sitemap.xml` in both.
+
 ## Set up donations
 
 Edit `site.config.json`:
@@ -76,7 +91,7 @@ When a run fails, in whole or for one virus, the workflow opens an issue in this
 Requires Node.js 20 or later. Nothing needs installing to run the site, the update or the tests.
 
 ```sh
-npm run serve                                    # http://localhost:8080
+npm run serve                                    # builds the site, then http://localhost:8080
 npm test                                         # parser and pipeline tests
 npm run update                                   # fetch live data into data/
 node scripts/update.mjs --only covid             # one virus: covid or mers
@@ -89,15 +104,17 @@ node scripts/update.mjs --fixtures test/fixtures # run without network access
 ## Where things are
 
 ```
-index.html            page structure and English text
+index.html            page structure and English text; the template for the four pages
 assets/app.js         rendering, table, map, charts
+assets/format.js      numbers, dates and text for one language
+assets/content.js     sentences made from the data: headlines, questions and answers
 assets/i18n.js        interface text in English and Italian
 assets/styles.css     styles, light and dark
 assets/world.json     pre-projected country outlines (built by scripts/build-map.mjs)
 site.config.json      donation details, institutional links, who runs the site
 data/covid.json       the published data (written by the workflow)
 data/mers.json
-scripts/              update script, its sources and checks; site assembly
+scripts/              update script, its sources and checks; site assembly and local server
 test/                 tests and recorded responses
 .github/workflows/    schedule, checks and publishing
 LICENSE.txt           MIT licence for the software and the text written for it

@@ -2,21 +2,20 @@
 // No dependencies. Every value that comes from a data file is inserted as text,
 // never as markup.
 
-import { messages, LANGUAGES, DEFAULT_LANGUAGE } from './i18n.js';
+import { LANGUAGES, DEFAULT_LANGUAGE } from './i18n.js';
+import { createText } from './format.js';
+import { covidChange, headline as headlineText, answers, pagePath, FACT_SHEETS } from './content.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
-const LOCALES = { en: 'en-GB', it: 'it-IT' };
 const RISK_LEVELS = ['very low', 'low', 'moderate', 'high', 'very high'];
 const STALE_AFTER = 48 * 3_600_000;
 
 const VIRUSES = ['covid', 'mers'];
 const DATA_FILES = { covid: 'data/covid.json', mers: 'data/mers.json' };
-const FACT_SHEETS = {
-  covid: 'https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)',
-  mers: 'https://www.who.int/news-room/fact-sheets/detail/middle-east-respiratory-syndrome-coronavirus-(MERS-CoV)',
-};
+/** Where the site lives: "/" or "/repository/". Written into the page when the site is built. */
+const BASE = document.documentElement.dataset.base ?? new URL('../', import.meta.url).pathname;
 /** Weeks shaded as "recent" on the chart: 28 days for COVID-19, 90 days for MERS. */
 const RECENT_WEEKS = { covid: 4, mers: 13 };
 /** Rows shown before "Show all" in a long country table. */
@@ -78,97 +77,51 @@ const state = {
 /** The data of the virus being shown. */
 const current = () => state.sets[state.virus];
 
-let fmt = {};
-
-function initialLanguage() {
-  const fromUrl = new URLSearchParams(location.search).get('lang');
-  if (LANGUAGES.includes(fromUrl)) return fromUrl;
-  try {
-    const stored = localStorage.getItem('lang');
-    if (LANGUAGES.includes(stored)) return stored;
-  } catch {
-    /* storage unavailable: keep the default */
-  }
-  return DEFAULT_LANGUAGE;
-}
-
-function t(key, vars = {}) {
-  const template = messages[state.lang][key] ?? messages[DEFAULT_LANGUAGE][key] ?? key;
-  return template.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`));
-}
-
-function tn(key, n, vars = {}) {
-  const rule = fmt.plural.select(n) === 'one' ? 'one' : 'other';
-  return t(`${key}_${rule}`, { n: fmt.number.format(n), ...vars });
-}
+// Words and number formats for the current language (see format.js).
+let T = createText(DEFAULT_LANGUAGE);
+let fmt = T.fmt;
+const t = (key, vars) => T.t(key, vars);
+const tn = (key, n, vars) => T.tn(key, n, vars);
 
 /** Text that differs between the two viruses. */
 const tv = (key, vars) => t(`${state.virus}.${key}`, vars);
 
-function setLanguage(lang, { remember = false } = {}) {
-  state.lang = lang;
-  const locale = LOCALES[lang];
-  const utc = { timeZone: 'UTC' };
-  let regions = null;
-  try {
-    regions = new Intl.DisplayNames([locale], { type: 'region' });
-  } catch {
-    /* fall back to WHO's names */
-  }
-  fmt = {
-    // Group thousands even in four-digit numbers (Italian would otherwise print 2649).
-    number: new Intl.NumberFormat(locale, { useGrouping: 'always' }),
-    // "780 million" for the big totals, "20M" for chart ticks.
-    compact: new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 }),
-    tick: new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay: 'short', maximumSignificantDigits: 3 }),
-    percent: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
-    change: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }),
-    plural: new Intl.PluralRules(locale),
-    list: new Intl.ListFormat(locale, { type: 'conjunction' }),
-    collator: new Intl.Collator(locale),
-    date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', ...utc }),
-    dateTime: new Intl.DateTimeFormat(locale, {
-      day: 'numeric', month: 'short', year: 'numeric',
-      hour: '2-digit', minute: '2-digit', timeZoneName: 'short', ...utc,
-    }),
-    year: new Intl.DateTimeFormat(locale, { year: 'numeric', ...utc }),
-    month: new Intl.DateTimeFormat(locale, { month: 'short', ...utc }),
-    regions,
-  };
+/**
+ * Each view has its own address: "", "mers/", "it/" and "it/mers/" under BASE.
+ * Older links used ?lang= and ?virus=; they still open the right view.
+ */
+function viewFromAddress() {
+  const query = new URLSearchParams(location.search);
+  const parts = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length).split('/') : [];
+  const lang = [query.get('lang'), parts[0]].find((value) => LANGUAGES.includes(value));
+  const virus = [query.get('virus'), ...parts].find((value) => VIRUSES.includes(value));
+  return { lang: lang ?? DEFAULT_LANGUAGE, virus: virus ?? VIRUSES[0] };
+}
 
+function setLanguage(lang) {
+  state.lang = lang;
+  T = createText(lang);
+  fmt = T.fmt;
   document.documentElement.lang = lang;
-  document.title = t('meta.title');
-  $('meta[name="description"]')?.setAttribute('content', t('meta.description'));
   for (const node of $$('[data-i18n]')) node.textContent = t(node.dataset.i18n);
   for (const node of $$('[data-i18n-label]')) node.setAttribute('aria-label', t(node.dataset.i18nLabel));
   for (const button of $$('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
   }
-
-  if (remember) {
-    try {
-      localStorage.setItem('lang', lang);
-    } catch {
-      /* storage unavailable */
-    }
-    writeAddress();
-  }
 }
 
-/** Keeps the language and the virus in the address, so a link opens the same view. */
-function writeAddress() {
-  const url = new URL(location.href);
-  if (state.lang === DEFAULT_LANGUAGE) url.searchParams.delete('lang');
-  else url.searchParams.set('lang', state.lang);
-  if (state.virus === VIRUSES[0]) url.searchParams.delete('virus');
-  else url.searchParams.set('virus', state.virus);
-  history.replaceState(null, '', url);
+/** Puts the current view's address in the address bar, as a new history entry or in place. */
+function writeAddress({ push = false } = {}) {
+  const url = new URL(BASE + pagePath(state.lang, state.virus), location.origin);
+  url.hash = location.hash;
+  if (url.pathname === location.pathname && !location.search) return;
+  history[push ? 'pushState' : 'replaceState'](null, '', url);
 }
 
 // Dates use non-breaking spaces so a year never wraps onto a line of its own.
-const date = (iso) =>
-  fmt.date.format(new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso)).replace(/ /g, '\u00a0');
-const number = (n) => fmt.number.format(n);
+const date = (iso) => T.date(iso);
+const number = (n) => T.number(n);
+const countryName = (country) => T.countryName(country);
 const DASH = '—';
 
 /** Sets a heading's text, keeping "COVID-19" on one line. */
@@ -183,18 +136,6 @@ function compactParts(n) {
   const unit = parts.find((part) => part.type === 'compact')?.value ?? '';
   const figure = parts.filter((part) => part.type !== 'compact').map((part) => part.value).join('').trim();
   return { figure, unit };
-}
-
-function countryName(country) {
-  if (country?.iso2 && fmt.regions) {
-    try {
-      const name = fmt.regions.of(country.iso2);
-      if (name && name !== country.iso2) return name;
-    } catch {
-      /* unknown code */
-    }
-  }
-  return country?.name ?? '';
 }
 
 // ---------------------------------------------------------------------------
@@ -229,15 +170,9 @@ function sparkline(values) {
   return svg;
 }
 
-function covidChange(g) {
-  if (!(g.casesPrev28 > 0)) return null;
-  const change = (g.cases28 - g.casesPrev28) / g.casesPrev28;
-  return { direction: change >= 0.005 ? 'up' : change <= -0.005 ? 'down' : 'same', percent: fmt.change.format(Math.abs(change)) };
-}
-
 function tabTrend(virus, set) {
   if (virus === 'mers') return [tn('mers.tab.trend', set.global.casesThisYear, { year: set.year })];
-  const change = covidChange(set.global);
+  const change = covidChange(set.global, T);
   if (!change) return [];
   const mark = { up: '▲', down: '▼', same: '' }[change.direction];
   return [
@@ -283,7 +218,7 @@ function selectVirus(virus, { focus = false } = {}) {
   state.measure = 'cases';
   $('#country-search').value = '';
   $('#country-recent').checked = false;
-  writeAddress();
+  writeAddress({ push: true });
   renderAll();
   if (focus) $(`#tab-${virus}`).focus();
 }
@@ -321,36 +256,13 @@ function renderStatus() {
 // Headline
 // ---------------------------------------------------------------------------
 
-const countryByCode = (m49) => current().countries.find((c) => c.m49 === m49) ?? { m49, name: m49 };
-
 function renderHeadline() {
-  const data = current();
-  const g = data.global;
-  const headline = $('#headline');
-  const sub = $('#subline');
+  const text = headlineText(state.virus, current(), T);
+  setHeading($('#headline'), text.headline);
+  $('#subline').textContent = text.sub;
   const note = $('#lead-note');
-
-  if (state.virus === 'covid') {
-    const to = date(data.latestWeek);
-    setHeading(headline, g.cases28 > 0 ? tn('covid.headline', g.cases28, { date: to }) : t('covid.headline.none', { date: to }));
-    const change = covidChange(g);
-    sub.textContent = change ? t(`covid.change.${change.direction}`, { percent: change.percent, previous: number(g.casesPrev28) }) : '';
-    note.textContent = t('covid.caveat');
-    note.hidden = false;
-    return;
-  }
-
-  note.hidden = true;
-  const n = g.casesLast90Days;
-  headline.textContent = n > 0 ? tn('mers.headline', n) : t('mers.headline.none');
-  const latest = (data.recent ?? []).filter((r) => r.week === data.recent[0]?.week);
-  if (!latest.length) {
-    sub.textContent = '';
-    return;
-  }
-  const names = latest.map((r) => countryName(countryByCode(r.m49)));
-  const added = latest.reduce((sum, r) => sum + r.added, 0);
-  sub.textContent = tn('mers.subline', added, { country: fmt.list.format(names), week: date(latest[0].week) });
+  note.textContent = text.note;
+  note.hidden = !text.note;
 }
 
 // ---------------------------------------------------------------------------
@@ -644,6 +556,8 @@ function renderRiskItem(prefix, risk, noteParts) {
   }
   note.replaceChildren(...(risk ? noteParts(risk) : []));
 }
+
+const countryByCode = (m49) => current().countries.find((c) => c.m49 === m49) ?? { m49, name: m49 };
 
 function renderRisk() {
   const section = $('#risk-section');
@@ -993,6 +907,12 @@ function renderAbout() {
   more.href = FACT_SHEETS[state.virus];
 }
 
+function renderAnswers() {
+  $('#answers-list').replaceChildren(
+    ...answers(state.sets, T).map((item) => h('div', {}, h('h3', {}, item.q), h('p', {}, item.a))),
+  );
+}
+
 /** Links marked for one virus are shown with that virus; the rest are always shown. */
 function renderLinks() {
   const groups = (state.config?.links ?? [])
@@ -1061,7 +981,10 @@ function renderFooter() {
   for (const virus of VIRUSES) {
     $(`#who-citation-${virus}`).textContent = whoCitation(virus, state.sets[virus]?.checkedAt);
   }
-  $('#footer-data').setAttribute('href', DATA_FILES[state.virus]);
+  $('#footer-data').setAttribute('href', BASE + DATA_FILES[state.virus]);
+  for (const virus of VIRUSES) $(`#page-${virus}`).setAttribute('href', BASE + pagePath(state.lang, virus));
+  for (const lang of LANGUAGES) $(`#lang-${lang}`).setAttribute('href', BASE + pagePath(lang, state.virus));
+  $('.brand__name').setAttribute('href', BASE + pagePath(state.lang, VIRUSES[0]));
 
   const publisher = localised(state.config?.publisher);
   $('#publisher').hidden = !publisher;
@@ -1073,10 +996,13 @@ function renderFooter() {
 // ---------------------------------------------------------------------------
 
 function renderAll() {
+  document.title = tv('meta.title');
+  $('link[rel="canonical"]')?.setAttribute('href', new URL(BASE + pagePath(state.lang, state.virus), location.origin).href);
   renderLinks();
   renderSupport();
   renderFooter();
   if (!current()) return;
+  renderAnswers();
   renderTabs();
   renderStatus();
   renderHeadline();
@@ -1111,16 +1037,27 @@ function showLoadError() {
 }
 
 async function start() {
-  setLanguage(initialLanguage());
+  const asked = viewFromAddress();
+  state.virus = asked.virus;
+  setLanguage(asked.lang);
 
   for (const button of $$('[data-lang]')) {
     button.addEventListener('click', () => {
-      setLanguage(button.dataset.lang, { remember: true });
+      if (button.dataset.lang === state.lang) return;
+      setLanguage(button.dataset.lang);
+      writeAddress({ push: true });
       renderAll();
       if (document.body.classList.contains('has-error')) showLoadError();
     });
   }
-  for (const button of $$('[data-virus]')) button.addEventListener('click', () => selectVirus(button.dataset.virus));
+  // Back and forward move between the views that were opened.
+  window.addEventListener('popstate', () => {
+    const view = viewFromAddress();
+    if (state.sets[view.virus]) state.virus = view.virus;
+    setLanguage(view.lang);
+    renderAll();
+  });
+  for (const button of $$('button[data-virus]')) button.addEventListener('click', () => selectVirus(button.dataset.virus));
   for (const tab of $$('.tab')) {
     tab.addEventListener('keydown', (event) => {
       const moves = { ArrowLeft: -1, ArrowRight: 1, Home: -VIRUSES.length, End: VIRUSES.length };
@@ -1164,10 +1101,10 @@ async function start() {
   });
 
   const [covid, mers, world, config] = await Promise.allSettled([
-    getJson(DATA_FILES.covid),
-    getJson(DATA_FILES.mers),
-    getJson('assets/world.json'),
-    getJson('site.config.json'),
+    getJson(BASE + DATA_FILES.covid),
+    getJson(BASE + DATA_FILES.mers),
+    getJson(`${BASE}assets/world.json`),
+    getJson(`${BASE}site.config.json`),
   ]);
   const usable = (result) =>
     result.status === 'fulfilled' && result.value?.global && Array.isArray(result.value?.countries) ? result.value : null;
@@ -1175,8 +1112,8 @@ async function start() {
   state.config = config.status === 'fulfilled' ? config.value : null;
   state.world = world.status === 'fulfilled' ? world.value : null;
 
-  const asked = new URLSearchParams(location.search).get('virus');
-  state.virus = [asked, ...VIRUSES].find((virus) => VIRUSES.includes(virus) && state.sets[virus]) ?? VIRUSES[0];
+  state.virus = [asked.virus, ...VIRUSES].find((virus) => state.sets[virus]) ?? VIRUSES[0];
+  writeAddress();
 
   if (!current()) {
     renderAll();

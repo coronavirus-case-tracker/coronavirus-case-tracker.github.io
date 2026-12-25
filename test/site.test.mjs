@@ -84,23 +84,34 @@ test('the licence is MIT and names the project, not a person', () => {
   }
 });
 
-test('the assembled site contains every local file the page links to', async () => {
+test('the assembled site contains every local file its pages link to', async () => {
   const out = join(root, `.site-check-${process.pid}`);
   try {
     await run(process.execPath, [join(root, 'scripts/build-site.mjs'), out], {
-      env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_REPOSITORY: 'some-org/some-org.github.io' },
+      env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_OUTPUT: '', GITHUB_REPOSITORY: 'some-org/some-org.github.io' },
     });
-    const built = readFileSync(join(out, 'index.html'), 'utf8');
-    const local = [...built.matchAll(/(?:href|src)="([^"#]+)"/g)]
-      .map((m) => m[1].split('?')[0])
-      .filter((target) => !/^[a-z]+:/i.test(target) && target !== './');
-    assert.ok(local.includes('LICENSE.txt'));
-    assert.ok(local.includes('assets/fonts/OFL.txt'));
-    for (const target of local) assert.ok(existsSync(join(out, target)), `${target} is linked but not published`);
+    for (const page of ['', 'mers/', 'it/', 'it/mers/']) {
+      const built = readFileSync(join(out, page, 'index.html'), 'utf8');
+      const local = [...built.matchAll(/(?:href|src)="(\/[^"#]*)"/g)].map((m) => m[1].split('?')[0]);
+      assert.ok(local.includes('/LICENSE.txt'));
+      assert.ok(local.includes('/assets/fonts/OFL.txt'));
+      assert.ok(local.some((target) => target.startsWith('/it/')), 'a link to the Italian version');
+      assert.ok(local.includes('/mers/') || local.includes('/it/mers/'), 'a link to the MERS page');
+      for (const target of local) {
+        const file = target.endsWith('/') ? `${target}index.html` : target;
+        assert.ok(existsSync(join(out, file)), `${page || '/'} links to ${target}, which is not published`);
+      }
+    }
     assert.match(readFileSync(join(out, 'LICENSE.txt'), 'utf8'), /^MIT License/);
     for (const file of ['data/covid.json', 'data/mers.json']) {
       assert.match(readFileSync(join(out, file), 'utf8'), /"notice": "Unofficial copy made automatically by Coronavirus Tracker/, file);
     }
+    assert.equal(readFileSync(join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nAllow: /\n\nSitemap: https://some-org.github.io/sitemap.xml\n');
+    for (const file of ['sitemap.xml', 'llms.txt']) assert.ok(existsSync(join(out, file)), file);
+    // The IndexNow key is published as a file named after it, and kept out of the public config.
+    const { indexNowKey } = JSON.parse(read('site.config.json'));
+    assert.equal(readFileSync(join(out, `${indexNowKey}.txt`), 'utf8'), indexNowKey);
+    assert.equal('indexNowKey' in JSON.parse(readFileSync(join(out, 'site.config.json'), 'utf8')), false);
   } finally {
     await rm(out, { recursive: true, force: true });
   }

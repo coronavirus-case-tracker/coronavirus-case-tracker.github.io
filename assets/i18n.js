@@ -8,9 +8,12 @@ export const DEFAULT_LANGUAGE = 'en';
 
 export const messages = {
   en: {
-    'meta.title': 'Coronavirus Tracker – COVID-19 and MERS Cases by Country',
-    'meta.description':
-      'Independent, automatically updated overview of COVID-19 and MERS: latest cases and deaths by country, maps and trends, from official WHO and ECDC sources.',
+    'covid.meta.title': 'Coronavirus Tracker – COVID-19 and MERS Cases by Country',
+    'covid.meta.description':
+      '{covid} COVID-19 cases reported worldwide in the 28 days to {date}, and {mers} MERS cases in the last 90 days. By country, with maps and trends, from WHO data.',
+    'mers.meta.title': 'MERS Tracker – Latest MERS-CoV Cases and Map by Country',
+    'mers.meta.description':
+      '{mers} MERS cases worldwide in the last 90 days, {total} since 2012. Cases by country, map, latest reports and the official WHO and ECDC risk levels.',
 
     'skip': 'Skip to content',
 
@@ -258,6 +261,31 @@ export const messages = {
     'region.WPR': 'Western Pacific',
     'region.none': 'Not assigned',
 
+    'qa.heading': 'Questions and answers',
+    'qa.covid.now.q': 'How many COVID-19 cases are being reported now?',
+    'qa.covid.now.a': '{cases} COVID-19 cases and {deaths} deaths were reported to the World Health Organization worldwide in the 28 days to {date}.',
+    'qa.covid.now.reporting':
+      'Only {reporting} of {places} countries and areas sent a report in that time, so the real number of infections is higher.',
+    'qa.covid.where.q': 'Which countries report the most COVID-19 cases?',
+    'qa.covid.where.a': 'In the 28 days to {date}, the most cases were reported by {list}.',
+    'qa.covid.total.q': 'How many COVID-19 cases and deaths have there been in total?',
+    'qa.covid.total.a': '{cases} cases and {deaths} deaths have been reported to WHO since January 2020, up to {date}.',
+    'qa.mers.cases.q': 'How many MERS cases are there?',
+    'qa.mers.cases.a':
+      '{recent} MERS cases were reported worldwide in the last 90 days, and {thisYear} in {year}. Since 2012, {total} cases have been reported in {countries} countries.',
+    'qa.mers.cases.deaths': '{deaths} people had died as of {date}.',
+    'qa.mers.risk.q': 'How high is the risk from MERS?',
+    'qa.mers.risk.who': 'WHO rates the global risk as {level}.',
+    'qa.mers.risk.ecdc': 'ECDC rates the risk for the European Union and EEA as {level}.',
+    'qa.mers.risk.note': 'These are the agencies’ assessments; this site does not assess risk.',
+    'qa.source.q': 'Where do these figures come from, and how often are they updated?',
+    'qa.source.a':
+      'From the World Health Organization’s COVID-19 and MERS-CoV dashboards. This site checks them every six hours; WHO refreshes its data about once a week.',
+    'qa.source.checked': 'Last check: {checked}.',
+    'qa.official.q': 'Is this an official website?',
+    'qa.official.a':
+      'No. Coronavirus Tracker is an independent project. It is not affiliated with WHO, ECDC or any authority, and it does not give medical advice.',
+
     'about.disclaimer': 'This is general information, not medical advice.',
 
     'links.heading': 'Official sources',
@@ -288,7 +316,7 @@ export const messages = {
       'Links lead to sites run by others. This project does not control them and is not responsible for what they contain.',
     'disclaimer.privacy.t': 'Privacy',
     'disclaimer.privacy.d':
-      'This site sets no cookies and uses no analytics or advertising. If you change the language, the choice is saved in your browser only. The site is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes.',
+      'This site sets no cookies, stores nothing in your browser and uses no analytics or advertising. The site is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes.',
     'disclaimer.privacy.link': 'GitHub privacy statement',
     'disclaimer.publisher.t': 'Who runs this site',
 
@@ -315,6 +343,9 @@ export const messages = {
 
     'footer.independent':
       'Coronavirus Tracker is an independent project. It is not an official source and does not give medical advice.',
+    'footer.pages': 'Pages',
+    'footer.page.covid': 'COVID-19 and overview',
+    'footer.page.mers': 'MERS',
     'footer.method': 'How the data is updated',
     'footer.data': 'Download the data (JSON)',
     'footer.code': 'Source code',
@@ -323,9 +354,12 @@ export const messages = {
   },
 
   it: {
-    'meta.title': 'Coronavirus Tracker – Casi di COVID-19 e MERS per paese',
-    'meta.description':
-      'Quadro indipendente e aggiornato in automatico su COVID-19 e MERS: casi e decessi più recenti per paese, mappe e andamento, da fonti ufficiali OMS ed ECDC.',
+    'covid.meta.title': 'Coronavirus Tracker – Casi di COVID-19 e MERS per paese',
+    'covid.meta.description':
+      '{covid} casi di COVID-19 segnalati nel mondo nei 28 giorni fino al {date} e {mers} casi di MERS negli ultimi 90 giorni. Per paese, con mappe e andamento, da dati OMS.',
+    'mers.meta.title': 'MERS Tracker – Casi di MERS-CoV per paese, mappa e dati',
+    'mers.meta.description':
+      '{mers} casi di MERS nel mondo negli ultimi 90 giorni, {total} dal 2012. Casi per paese, mappa, ultime segnalazioni e livelli di rischio ufficiali di OMS ed ECDC.',
 
     'skip': 'Vai al contenuto',
 
@@ -572,6 +606,31 @@ export const messages = {
     'region.WPR': 'Pacifico occidentale',
     'region.none': 'Non assegnata',
 
+    'qa.heading': 'Domande e risposte',
+    'qa.covid.now.q': 'Quanti casi di COVID-19 vengono segnalati adesso?',
+    'qa.covid.now.a': 'Nei 28 giorni fino al {date} sono stati segnalati all’Organizzazione mondiale della sanità {cases} casi di COVID-19 e {deaths} decessi nel mondo.',
+    'qa.covid.now.reporting':
+      'In quel periodo solo {reporting} paesi e aree su {places} hanno inviato dati: le infezioni reali sono quindi di più.',
+    'qa.covid.where.q': 'Quali paesi segnalano più casi di COVID-19?',
+    'qa.covid.where.a': 'Nei 28 giorni fino al {date} i paesi con più casi segnalati sono {list}.',
+    'qa.covid.total.q': 'Quanti casi e decessi per COVID-19 ci sono stati in totale?',
+    'qa.covid.total.a': 'Dal gennaio 2020 al {date} sono stati segnalati all’OMS {cases} casi e {deaths} decessi.',
+    'qa.mers.cases.q': 'Quanti casi di MERS ci sono?',
+    'qa.mers.cases.a':
+      'Negli ultimi 90 giorni sono stati segnalati nel mondo {recent} casi di MERS, e {thisYear} nel {year}. Dal 2012 i casi segnalati sono {total}, in {countries} paesi.',
+    'qa.mers.cases.deaths': 'Al {date} i decessi erano {deaths}.',
+    'qa.mers.risk.q': 'Quanto è alto il rischio legato alla MERS?',
+    'qa.mers.risk.who': 'L’OMS valuta il rischio mondiale come {level}.',
+    'qa.mers.risk.ecdc': 'L’ECDC valuta il rischio per l’Unione europea e lo SEE come {level}.',
+    'qa.mers.risk.note': 'Sono le valutazioni delle agenzie: questo sito non valuta il rischio.',
+    'qa.source.q': 'Da dove vengono questi dati e ogni quanto sono aggiornati?',
+    'qa.source.a':
+      'Dalle dashboard COVID-19 e MERS-CoV dell’Organizzazione mondiale della sanità. Questo sito le controlla ogni sei ore; l’OMS aggiorna i dati circa una volta alla settimana.',
+    'qa.source.checked': 'Ultimo controllo: {checked}.',
+    'qa.official.q': 'Questo è un sito ufficiale?',
+    'qa.official.a':
+      'No. Coronavirus Tracker è un progetto indipendente. Non è affiliato all’OMS, all’ECDC né ad alcuna autorità, e non dà pareri medici.',
+
     'about.disclaimer': 'Sono informazioni generali, non un parere medico.',
 
     'links.heading': 'Fonti ufficiali',
@@ -603,7 +662,7 @@ export const messages = {
       'I link portano a siti gestiti da altri. Questo progetto non li controlla e non è responsabile dei loro contenuti.',
     'disclaimer.privacy.t': 'Privacy',
     'disclaimer.privacy.d':
-      'Questo sito non usa cookie, strumenti di analisi o pubblicità. Se cambi lingua, la scelta viene salvata solo nel tuo browser. Il sito è ospitato su GitHub Pages, e GitHub registra gli indirizzi IP dei visitatori per motivi di sicurezza.',
+      'Questo sito non usa cookie, non salva nulla nel tuo browser e non usa strumenti di analisi o pubblicità. Il sito è ospitato su GitHub Pages, e GitHub registra gli indirizzi IP dei visitatori per motivi di sicurezza.',
     'disclaimer.privacy.link': 'Informativa sulla privacy di GitHub (in inglese)',
     'disclaimer.publisher.t': 'Chi gestisce il sito',
 
@@ -630,6 +689,9 @@ export const messages = {
 
     'footer.independent':
       'Coronavirus Tracker è un progetto indipendente. Non è una fonte ufficiale e non dà pareri medici.',
+    'footer.pages': 'Pagine',
+    'footer.page.covid': 'COVID-19 e quadro generale',
+    'footer.page.mers': 'MERS',
     'footer.method': 'Come vengono aggiornati i dati',
     'footer.data': 'Scarica i dati (JSON)',
     'footer.code': 'Codice sorgente',
