@@ -171,10 +171,21 @@ body:not(.is-ready) .needs-data {
   display: none;
 }
 
+/* Meanwhile the empty panel keeps a screen's height, so the sections that come
+   after it (support, terms, footer) wait below the first screen. Without this
+   they would show at the top and jump down the page once the data is drawn. */
+body:not(.is-ready):not(.has-error) #detail {
+  min-height: 100vh;
+}
+
 /* Without scripts the page still shows what was written into it when it was built. */
 @media (scripting: none) {
   body:not(.is-ready) .needs-data {
     display: block;
+  }
+
+  body:not(.is-ready):not(.has-error) #detail {
+    min-height: 0;
   }
 
   .tabs,

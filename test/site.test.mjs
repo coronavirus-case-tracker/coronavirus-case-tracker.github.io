@@ -55,6 +55,16 @@ test('the page carries the disclaimer and the licence, and the footer links to b
   assert.match(footer, /href="#licence"/);
 });
 
+test('while the data loads, what follows it waits below the first screen', () => {
+  // Otherwise the terms and the footer show at the top and jump down when the
+  // figures are drawn, which search engines count against the page.
+  const css = read('assets/styles.css');
+  assert.match(css, /body:not\(\.is-ready\):not\(\.has-error\) #detail \{\s*min-height: 100vh;/);
+  assert.match(html, /<div id="detail"[^>]*>\s*<section class="wrap needs-data"/);
+  const after = html.slice(html.indexOf('id="support"'));
+  assert.doesNotMatch(after, /needs-data/, 'nothing after the panel depends on the data');
+});
+
 test('links inside the page lead to something that exists', () => {
   // A bare "#" is a placeholder that the script fills in.
   const targets = links.map((link) => link.href).filter((href) => href.startsWith('#') && href.length > 1);
