@@ -86,17 +86,37 @@ assets/app.js         rendering, table, map, charts
 assets/i18n.js        interface text in English and Italian
 assets/styles.css     styles, light and dark
 assets/world.json     pre-projected country outlines (built by scripts/build-map.mjs)
-site.config.json      donation details and institutional links
+site.config.json      donation details, institutional links, who runs the site
 data/mers.json        the published data (written by the workflow)
 scripts/              update script, its sources and checks; site assembly
 test/                 tests and recorded responses
 .github/workflows/    schedule, checks and publishing
+LICENSE.txt           MIT licence for the software and the text written for it
+NOTICE.md             terms of the WHO and ECDC data and of the map and typeface
 ```
 
 To add a language, translate the `en` block in `assets/i18n.js` and add a button to the language switch in `index.html`.
 
-## Credits and terms
+## Licence
 
-- Case data: World Health Organization. Risk statements: WHO and ECDC. Check each organisation's terms of use before reusing their data beyond this site.
-- Base map: [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas).
-- Typeface: Atkinson Hyperlegible Next, SIL Open Font License (`assets/fonts/OFL.txt`).
+- **Software and text written for this project:** MIT licence, in [`LICENSE.txt`](LICENSE.txt). You may use, change and share it, including commercially, as long as the licence text stays with it.
+- **Data and third-party material keep their own terms.** The case data is the World Health Organization's, under CC BY 4.0 with WHO's terms for datasets; risk levels come from WHO and ECDC publications; the base map is from Natural Earth and the typeface is Atkinson Hyperlegible Next. [`NOTICE.md`](NOTICE.md) says what each asks of anyone who reuses this project.
+
+## Disclaimer
+
+MERS Tracker is an independent project. It is not an official source, it is not affiliated with or endorsed by WHO, ECDC or any authority, and it does not give medical advice. Figures are copied automatically and can be late, incomplete or wrong; where they differ from the official sources, the official sources are right. The site is provided as it is, without warranty.
+
+The full text is shown on the site under "Disclaimer", in English and Italian (`disclaimer.*` in `assets/i18n.js`). The data file carries a short version in its `notice` field.
+
+### Naming who runs the site
+
+The disclaimer names no one. Some countries require a website to say who is responsible for it (an imprint, "Impressum" or "Offenlegung"), and a disclaimer does not replace that. If it applies to you, fill in `publisher` in `site.config.json`:
+
+```json
+"publisher": {
+  "en": "Name, town and country. Contact: address@example.org",
+  "it": "Nome, città e paese. Contatto: address@example.org"
+}
+```
+
+The line then appears in the disclaimer under "Who runs this site". Left empty, nothing is shown.

@@ -6,6 +6,7 @@
     "recipient": { "en": "", "it": "" },
     "purpose": { "en": "", "it": "" }
   },
+  "publisher": { "en": "", "it": "" },
   "links": [
     {
       "group": { "en": "World Health Organization", "it": "Organizzazione mondiale della sanità" },

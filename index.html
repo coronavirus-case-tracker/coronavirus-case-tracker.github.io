@@ -235,18 +235,122 @@
       <h2 id="support-heading" data-i18n="support.heading">Donate</h2>
       <div id="support-body" class="prose"></div>
     </section>
+
+    <section class="wrap section">
+      <div class="pair">
+        <div id="disclaimer">
+          <h2 data-i18n="disclaimer.heading">Disclaimer</h2>
+          <dl class="terms">
+            <div>
+              <dt data-i18n="disclaimer.official.t">Not an official source</dt>
+              <dd>
+                <p data-i18n="disclaimer.official.d">MERS Tracker is an independent project. It is not affiliated with, endorsed by or run on behalf of the World Health Organization, the European Centre for Disease Prevention and Control or any government or health authority. Those organisations are named only to credit the sources of the data.</p>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="disclaimer.medical.t">Not medical advice</dt>
+              <dd>
+                <p data-i18n="disclaimer.medical.d">The site gives general information. It is not medical advice and does not replace a doctor, a pharmacist or your local health authority. If you feel unwell or think you may have been exposed to the virus, contact a health professional. In an emergency, call your local emergency number.</p>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="disclaimer.accuracy.t">Figures can be late or wrong</dt>
+              <dd>
+                <p data-i18n="disclaimer.accuracy.d">Figures are copied automatically from the sources named on this page. They can be incomplete, out of date, revised by the source or read incorrectly by the software. Before relying on a figure, check it against the official source. Where the two differ, the official source is right.</p>
+                <ul class="inline-links" id="report" hidden>
+                  <li><a href="#" rel="noopener noreferrer" data-i18n="disclaimer.accuracy.report">Report an error</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="disclaimer.warranty.t">No warranty</dt>
+              <dd>
+                <p data-i18n="disclaimer.warranty.d">The site is provided as it is, without any warranty. As far as the law allows, the people who run it accept no liability for loss or damage that results from using it or from decisions based on it.</p>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="disclaimer.links.t">Links to other sites</dt>
+              <dd>
+                <p data-i18n="disclaimer.links.d">Links lead to sites run by others. This project does not control them and is not responsible for what they contain.</p>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="disclaimer.privacy.t">Privacy</dt>
+              <dd>
+                <p data-i18n="disclaimer.privacy.d">This site sets no cookies and uses no analytics or advertising. If you change the language, the choice is saved in your browser only. The site is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes.</p>
+                <ul class="inline-links">
+                  <li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer" data-i18n="disclaimer.privacy.link">GitHub privacy statement</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div id="publisher" hidden>
+              <dt data-i18n="disclaimer.publisher.t">Who runs this site</dt>
+              <dd>
+                <p id="publisher-body"></p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="licence">
+          <h2 data-i18n="licence.heading">Licence and credits</h2>
+          <dl class="terms">
+            <div>
+              <dt data-i18n="licence.data.t">Case data</dt>
+              <dd>
+                <p class="citation" id="who-citation" lang="en">World Health Organization, data.who.int, Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard [Dashboard]. https://data.who.int/dashboards/mers</p>
+                <p data-i18n="licence.data.d">Used under the Creative Commons Attribution 4.0 licence and WHO’s terms for datasets. The weekly totals are WHO’s. This site calculates the yearly, 90-day and 12-month figures from them. WHO does not endorse this site or its figures.</p>
+                <ul class="inline-links">
+                  <li><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer license" data-i18n="licence.cc">CC BY 4.0 licence</a></li>
+                  <li><a href="https://data.who.int/redirect-pages/footer/learn-more/terms-and-conditions" rel="noopener noreferrer" data-i18n="licence.data.terms">WHO terms for datasets</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="licence.risk.t">Risk levels and bulletins</dt>
+              <dd>
+                <p data-i18n="licence.risk.d">The risk levels and the global number of deaths are read from WHO Disease Outbreak News and from ECDC’s monthly MERS-CoV update. Bulletin titles are WHO’s own. ECDC material is used under the CC BY 4.0 licence.</p>
+                <ul class="inline-links">
+                  <li><a href="https://www.who.int/copyright" rel="noopener noreferrer" data-i18n="licence.risk.who">WHO copyright and licensing</a></li>
+                  <li><a href="https://www.ecdc.europa.eu/en/copyright" rel="noopener noreferrer" data-i18n="licence.risk.ecdc">ECDC copyright notice</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="licence.code.t">Software and text</dt>
+              <dd>
+                <p data-i18n="licence.code.d">The software and the text written for this site are free to use, change and share under the MIT licence. The data and the material listed here keep their own terms.</p>
+                <ul class="inline-links">
+                  <li><a href="LICENSE.txt" rel="license" data-i18n="licence.code.link">Read the MIT licence</a></li>
+                  <li id="licence-notice" hidden><a href="#" rel="noopener noreferrer" data-i18n="licence.notice">Terms for data and other material</a></li>
+                  <li id="footer-code" hidden><a href="#" rel="noopener noreferrer" data-i18n="footer.code">Source code</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="licence.other.t">Map and typeface</dt>
+              <dd>
+                <p data-i18n="licence.other.d">Base map: Natural Earth, public domain. Typeface: Atkinson Hyperlegible Next, SIL Open Font License 1.1.</p>
+                <ul class="inline-links">
+                  <li><a href="assets/fonts/OFL.txt" data-i18n="licence.other.font">Read the font licence</a></li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="wrap">
-      <p data-i18n="footer.independent">MERS Tracker is an independent project. It is not affiliated with, or endorsed by, the World Health Organization, the European Centre for Disease Prevention and Control or any other institution.</p>
-      <p data-i18n="footer.advice">Information on this site is general and does not replace advice from a health professional.</p>
+      <p data-i18n="footer.independent">MERS Tracker is an independent project. It is not an official source and does not give medical advice.</p>
       <ul class="footer__links">
+        <li><a href="#disclaimer" data-i18n="disclaimer.heading">Disclaimer</a></li>
+        <li><a href="#licence" data-i18n="licence.heading">Licence and credits</a></li>
         <li id="footer-method" hidden><a href="#" rel="noopener noreferrer" data-i18n="footer.method">How the data is updated</a></li>
         <li><a href="data/mers.json" data-i18n="footer.data">Download the data (JSON)</a></li>
-        <li id="footer-code" hidden><a href="#" rel="noopener noreferrer" data-i18n="footer.code">Source code</a></li>
       </ul>
-      <p class="small" data-i18n="footer.credits">Case data: World Health Organization. Base map: Natural Earth. Typeface: Atkinson Hyperlegible Next.</p>
     </div>
   </footer>
 </body>

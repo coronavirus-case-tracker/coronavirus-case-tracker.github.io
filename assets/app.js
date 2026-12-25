@@ -701,14 +701,36 @@ function renderSupport() {
   );
 }
 
+// WHO asks for this exact form of credit, with the year and the day the data
+// was accessed. It stays in English in every language, as a reference does.
+const WHO_DASHBOARD = 'Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard';
+const accessDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function whoCitation(checkedAt) {
+  const accessed = new Date(checkedAt ?? NaN);
+  const base = `data.who.int, ${WHO_DASHBOARD} [Dashboard]. https://data.who.int/dashboards/mers`;
+  if (Number.isNaN(accessed.getTime())) return `World Health Organization, ${base}`;
+  return `World Health Organization ${accessed.getUTCFullYear()} ${base} (Accessed on ${accessDate.format(accessed)})`;
+}
+
 function renderFooter() {
   const repository = safeUrl(state.config?.repository);
-  $('#footer-method').hidden = !repository;
-  $('#footer-code').hidden = !repository;
-  if (repository) {
-    $('#footer-method a').href = `${repository}#how-the-data-is-updated`;
-    $('#footer-code a').href = repository;
+  const links = {
+    '#footer-method': `${repository}#how-the-data-is-updated`,
+    '#footer-code': repository,
+    '#licence-notice': `${repository}/blob/main/NOTICE.md`,
+    '#report': `${repository}/issues`,
+  };
+  for (const [selector, href] of Object.entries(links)) {
+    $(selector).hidden = !repository;
+    if (repository) $('a', $(selector)).href = href;
   }
+
+  $('#who-citation').textContent = whoCitation(state.data?.checkedAt);
+
+  const publisher = localised(state.config?.publisher);
+  $('#publisher').hidden = !publisher;
+  $('#publisher-body').textContent = publisher;
 }
 
 // ---------------------------------------------------------------------------

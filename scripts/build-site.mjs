@@ -66,6 +66,7 @@ async function main() {
   await cp(join(root, 'assets'), join(out, 'assets'), { recursive: true });
   await mkdir(join(out, 'data'), { recursive: true });
   await cp(join(root, 'data/mers.json'), join(out, 'data/mers.json'));
+  await cp(join(root, 'LICENSE.txt'), join(out, 'LICENSE.txt'));
 
   await writeFile(join(out, 'site.config.json'), JSON.stringify({ ...config, ...addresses }, null, 2) + '\n');
   await writeFile(

@@ -43,7 +43,7 @@ test('the published page gets absolute sharing addresses', () => {
 });
 
 test('no personal account name is written in the published sources', () => {
-  for (const file of ['index.html', 'site.config.json', 'assets/app.js', 'assets/i18n.js', 'scripts/lib/sources.mjs', 'README.md']) {
+  for (const file of ['index.html', 'site.config.json', 'assets/app.js', 'assets/i18n.js', 'scripts/lib/sources.mjs', 'README.md', 'NOTICE.md', 'LICENSE.txt']) {
     assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /github\.(com|io)\/(?!topojson\/)[\w-]+\/mers-cov-tracker|[\w-]+\.github\.io\/mers-cov-tracker/, file);
   }
 });

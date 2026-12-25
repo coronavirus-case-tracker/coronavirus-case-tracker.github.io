@@ -162,15 +162,55 @@ export const messages = {
     'support.unset':
       'Donations are not set up yet. This site does not collect money or payment details.',
 
+    'disclaimer.heading': 'Disclaimer',
+    'disclaimer.official.t': 'Not an official source',
+    'disclaimer.official.d':
+      'MERS Tracker is an independent project. It is not affiliated with, endorsed by or run on behalf of the World Health Organization, the European Centre for Disease Prevention and Control or any government or health authority. Those organisations are named only to credit the sources of the data.',
+    'disclaimer.medical.t': 'Not medical advice',
+    'disclaimer.medical.d':
+      'The site gives general information. It is not medical advice and does not replace a doctor, a pharmacist or your local health authority. If you feel unwell or think you may have been exposed to the virus, contact a health professional. In an emergency, call your local emergency number.',
+    'disclaimer.accuracy.t': 'Figures can be late or wrong',
+    'disclaimer.accuracy.d':
+      'Figures are copied automatically from the sources named on this page. They can be incomplete, out of date, revised by the source or read incorrectly by the software. Before relying on a figure, check it against the official source. Where the two differ, the official source is right.',
+    'disclaimer.accuracy.report': 'Report an error',
+    'disclaimer.warranty.t': 'No warranty',
+    'disclaimer.warranty.d':
+      'The site is provided as it is, without any warranty. As far as the law allows, the people who run it accept no liability for loss or damage that results from using it or from decisions based on it.',
+    'disclaimer.links.t': 'Links to other sites',
+    'disclaimer.links.d':
+      'Links lead to sites run by others. This project does not control them and is not responsible for what they contain.',
+    'disclaimer.privacy.t': 'Privacy',
+    'disclaimer.privacy.d':
+      'This site sets no cookies and uses no analytics or advertising. If you change the language, the choice is saved in your browser only. The site is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes.',
+    'disclaimer.privacy.link': 'GitHub privacy statement',
+    'disclaimer.publisher.t': 'Who runs this site',
+
+    'licence.heading': 'Licence and credits',
+    'licence.data.t': 'Case data',
+    'licence.data.d':
+      'Used under the Creative Commons Attribution 4.0 licence and WHO’s terms for datasets. The weekly totals are WHO’s. This site calculates the yearly, 90-day and 12-month figures from them. WHO does not endorse this site or its figures.',
+    'licence.cc': 'CC BY 4.0 licence',
+    'licence.data.terms': 'WHO terms for datasets',
+    'licence.risk.t': 'Risk levels and bulletins',
+    'licence.risk.d':
+      'The risk levels and the global number of deaths are read from WHO Disease Outbreak News and from ECDC’s monthly MERS-CoV update. Bulletin titles are WHO’s own. ECDC material is used under the CC BY 4.0 licence.',
+    'licence.risk.who': 'WHO copyright and licensing',
+    'licence.risk.ecdc': 'ECDC copyright notice',
+    'licence.code.t': 'Software and text',
+    'licence.code.d':
+      'The software and the text written for this site are free to use, change and share under the MIT licence. The data and the material listed here keep their own terms.',
+    'licence.code.link': 'Read the MIT licence',
+    'licence.notice': 'Terms for data and other material',
+    'licence.other.t': 'Map and typeface',
+    'licence.other.d':
+      'Base map: Natural Earth, public domain. Typeface: Atkinson Hyperlegible Next, SIL Open Font License 1.1.',
+    'licence.other.font': 'Read the font licence',
+
     'footer.independent':
-      'MERS Tracker is an independent project. It is not affiliated with, or endorsed by, the World Health Organization, the European Centre for Disease Prevention and Control or any other institution.',
-    'footer.advice':
-      'Information on this site is general and does not replace advice from a health professional.',
+      'MERS Tracker is an independent project. It is not an official source and does not give medical advice.',
     'footer.method': 'How the data is updated',
     'footer.data': 'Download the data (JSON)',
     'footer.code': 'Source code',
-    'footer.credits':
-      'Case data: World Health Organization. Base map: Natural Earth. Typeface: Atkinson Hyperlegible Next.',
     'noscript':
       'This page needs JavaScript to show the figures. The official sources are listed below.',
   },
@@ -331,15 +371,55 @@ export const messages = {
     'support.unset':
       'Le donazioni non sono ancora attive. Questo sito non raccoglie denaro né dati di pagamento.',
 
+    'disclaimer.heading': 'Avvertenze',
+    'disclaimer.official.t': 'Non è una fonte ufficiale',
+    'disclaimer.official.d':
+      'MERS Tracker è un progetto indipendente. Non è affiliato all’Organizzazione mondiale della sanità, al Centro europeo per la prevenzione e il controllo delle malattie né ad alcun governo o autorità sanitaria; non è approvato da loro e non opera per loro conto. Queste organizzazioni sono citate solo per indicare le fonti dei dati.',
+    'disclaimer.medical.t': 'Non è un parere medico',
+    'disclaimer.medical.d':
+      'Il sito dà informazioni generali. Non è un parere medico e non sostituisce il medico, il farmacista o l’autorità sanitaria locale. Se non stai bene o pensi di essere stato esposto al virus, contatta un professionista sanitario. In caso di emergenza chiama il numero di emergenza del paese in cui ti trovi.',
+    'disclaimer.accuracy.t': 'I dati possono essere in ritardo o sbagliati',
+    'disclaimer.accuracy.d':
+      'I dati sono copiati in automatico dalle fonti indicate in questa pagina. Possono essere incompleti, non aggiornati, rivisti dalla fonte o letti male dal software. Prima di fare affidamento su un dato, confrontalo con la fonte ufficiale. Se i due non coincidono, vale la fonte ufficiale.',
+    'disclaimer.accuracy.report': 'Segnala un errore',
+    'disclaimer.warranty.t': 'Nessuna garanzia',
+    'disclaimer.warranty.d':
+      'Il sito è fornito così com’è, senza alcuna garanzia. Nei limiti consentiti dalla legge, chi lo gestisce non risponde di perdite o danni derivanti dal suo uso o da decisioni prese in base ai suoi contenuti.',
+    'disclaimer.links.t': 'Link ad altri siti',
+    'disclaimer.links.d':
+      'I link portano a siti gestiti da altri. Questo progetto non li controlla e non è responsabile dei loro contenuti.',
+    'disclaimer.privacy.t': 'Privacy',
+    'disclaimer.privacy.d':
+      'Questo sito non usa cookie, strumenti di analisi o pubblicità. Se cambi lingua, la scelta viene salvata solo nel tuo browser. Il sito è ospitato su GitHub Pages, e GitHub registra gli indirizzi IP dei visitatori per motivi di sicurezza.',
+    'disclaimer.privacy.link': 'Informativa sulla privacy di GitHub (in inglese)',
+    'disclaimer.publisher.t': 'Chi gestisce il sito',
+
+    'licence.heading': 'Licenza e crediti',
+    'licence.data.t': 'Dati sui casi',
+    'licence.data.d':
+      'Usati con licenza Creative Commons Attribuzione 4.0 e secondo le condizioni dell’OMS per i dataset. I totali settimanali sono dell’OMS. I dati per anno, a 90 giorni e a 12 mesi sono calcolati da questo sito a partire da quei totali. L’OMS non approva questo sito né i suoi dati.',
+    'licence.cc': 'Licenza CC BY 4.0',
+    'licence.data.terms': 'Condizioni dell’OMS per i dataset (in inglese)',
+    'licence.risk.t': 'Livelli di rischio e bollettini',
+    'licence.risk.d':
+      'I livelli di rischio e il numero mondiale dei decessi sono letti dai bollettini Disease Outbreak News dell’OMS e dall’aggiornamento mensile dell’ECDC su MERS-CoV. I titoli dei bollettini sono quelli originali dell’OMS. Il materiale dell’ECDC è usato con licenza CC BY 4.0. I livelli di rischio sono tradotti in italiano da questo sito.',
+    'licence.risk.who': 'Copyright e licenze dell’OMS (in inglese)',
+    'licence.risk.ecdc': 'Nota sul copyright dell’ECDC (in inglese)',
+    'licence.code.t': 'Software e testi',
+    'licence.code.d':
+      'Il software e i testi scritti per questo sito si possono usare, modificare e condividere liberamente con licenza MIT. I dati e i materiali elencati qui mantengono le proprie condizioni.',
+    'licence.code.link': 'Leggi la licenza MIT (in inglese)',
+    'licence.notice': 'Condizioni per i dati e gli altri materiali (in inglese)',
+    'licence.other.t': 'Mappa e carattere',
+    'licence.other.d':
+      'Mappa di base: Natural Earth, pubblico dominio. Carattere: Atkinson Hyperlegible Next, SIL Open Font License 1.1.',
+    'licence.other.font': 'Leggi la licenza del carattere (in inglese)',
+
     'footer.independent':
-      'MERS Tracker è un progetto indipendente. Non è affiliato né approvato dall’Organizzazione mondiale della sanità, dal Centro europeo per la prevenzione e il controllo delle malattie o da altre istituzioni.',
-    'footer.advice':
-      'Le informazioni di questo sito sono generali e non sostituiscono il parere di un professionista sanitario.',
+      'MERS Tracker è un progetto indipendente. Non è una fonte ufficiale e non dà pareri medici.',
     'footer.method': 'Come vengono aggiornati i dati',
     'footer.data': 'Scarica i dati (JSON)',
     'footer.code': 'Codice sorgente',
-    'footer.credits':
-      'Dati sui casi: Organizzazione mondiale della sanità. Mappa di base: Natural Earth. Carattere: Atkinson Hyperlegible Next.',
     'noscript':
       'Questa pagina richiede JavaScript per mostrare i dati. Le fonti ufficiali sono elencate più in basso.',
   },

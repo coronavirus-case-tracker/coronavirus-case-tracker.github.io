@@ -28,6 +28,20 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+// The data file is offered for download, so its terms travel with it.
+const NOTICE =
+  'Unofficial copy made automatically by MERS Tracker. It can be late, incomplete or wrong: ' +
+  'check the official sources, which prevail. Not medical advice.';
+const CASE_DATA_TERMS = {
+  licence: 'CC BY 4.0, with the WHO terms and conditions for datasets',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  termsUrl: 'https://data.who.int/redirect-pages/footer/learn-more/terms-and-conditions',
+  changes:
+    'Weekly cumulative totals are as published by WHO. Yearly, 90-day and 12-month figures, ' +
+    'first, latest and peak weeks and the list of recent cases are calculated by MERS Tracker. ' +
+    'WHO does not endorse this file.',
+};
+
 function parseArgs(argv) {
   const args = { out: join(root, 'data/mers.json') };
   for (let i = 0; i < argv.length; i++) {
@@ -146,6 +160,7 @@ async function main() {
   const { countrySum, global, countries, recent, year, latestWeek } = cases;
   const next = {
     schema: 1,
+    notice: NOTICE,
     checkedAt: (args.now ? new Date(args.now) : new Date()).toISOString().replace(/\.\d+Z$/, 'Z'),
     year,
     latestWeek,
@@ -153,6 +168,7 @@ async function main() {
       cases: {
         name: 'World Health Organization, MERS-CoV dashboard',
         url: 'https://data.who.int/dashboards/mers',
+        ...CASE_DATA_TERMS,
         updated: loaded ?? previous?.sources?.cases?.updated ?? null,
       },
     },

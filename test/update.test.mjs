@@ -49,6 +49,10 @@ test('first run writes a complete data file', async () => {
     assert.equal(data.global.countries, 27);
     assert.equal(data.countries.length, 27);
     assert.equal(data.sources.cases.updated, '2026-12-21T05:12:41.820Z');
+    assert.match(data.notice, /Unofficial copy/);
+    assert.equal(data.sources.cases.licenceUrl, 'https://creativecommons.org/licenses/by/4.0/');
+    assert.match(data.sources.cases.termsUrl, /^https:\/\/data\.who\.int\//);
+    assert.match(data.sources.cases.changes, /calculated by MERS Tracker/);
     assert.equal(data.risk.who.level, 'moderate');
     assert.equal(data.risk.ecdc.level, 'low');
     assert.equal(data.risk.ecdc.source.published, '2026-11-30');

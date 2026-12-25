@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "notice": "Unofficial copy made automatically by MERS Tracker. It can be late, incomplete or wrong: check the official sources, which prevail. Not medical advice.",
   "checkedAt": "2026-12-24T18:15:00Z",
   "year": 2026,
   "latestWeek": "2026-12-27",
@@ -7,6 +8,10 @@
     "cases": {
       "name": "World Health Organization, MERS-CoV dashboard",
       "url": "https://data.who.int/dashboards/mers",
+      "licence": "CC BY 4.0, with the WHO terms and conditions for datasets",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "termsUrl": "https://data.who.int/redirect-pages/footer/learn-more/terms-and-conditions",
+      "changes": "Weekly cumulative totals are as published by WHO. Yearly, 90-day and 12-month figures, first, latest and peak weeks and the list of recent cases are calculated by MERS Tracker. WHO does not endorse this file.",
       "updated": "2026-12-21T05:12:41.820Z"
     }
   },
