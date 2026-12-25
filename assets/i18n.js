@@ -1,4 +1,5 @@
 // Interface text. English is the default; Italian is the second language.
+// Keys that start with "covid." or "mers." belong to one virus; the rest are shared.
 // To add a language, copy the `en` block, translate it, and add a button with
 // a matching data-lang attribute to the language switch in index.html.
 
@@ -7,22 +8,29 @@ export const DEFAULT_LANGUAGE = 'en';
 
 export const messages = {
   en: {
-    'meta.title': 'MERS Tracker – Latest MERS-CoV Cases and Map by Country',
+    'meta.title': 'Coronavirus Tracker – COVID-19 and MERS Cases by Country',
     'meta.description':
-      'Independent, automatically updated overview of MERS-CoV: cases by country, map, latest reports and the official WHO and ECDC risk assessments.',
+      'Independent, automatically updated overview of COVID-19 and MERS: latest cases and deaths by country, maps and trends, from official WHO and ECDC sources.',
 
     'skip': 'Skip to content',
-    'brand.note': 'Independent overview of MERS-CoV, built on official data',
+
+    'brand.note': 'Independent overview of COVID-19 and MERS, built on official data',
+
     'lang.label': 'Language',
+
     'nav.donate': 'Donate',
+
+    'tabs.label': 'Virus',
+
+    'tab.unavailable': 'Data not available',
 
     'status.loading': 'Loading the latest data…',
     'status.checked': 'Last checked {checked}.',
     'status.updated': 'WHO data last updated {updated}.',
     'status.error.title': 'The data could not be loaded.',
-    'status.error.body':
-      'Reload the page to try again. The official sources listed below are not affected.',
+    'status.error.body': 'Reload the page to try again. The official sources listed below are not affected.',
     'status.reload': 'Reload',
+
     'notice.stale':
       'Automatic updates have not run since {checked}. Figures may be out of date; check the official sources below.',
     'notice.sum':
@@ -30,40 +38,167 @@ export const messages = {
     'notice.partial':
       'Some sources could not be read at the last update. Their most recent published values are shown.',
 
-    'headline.none': 'No MERS cases worldwide in the last 90 days',
-    'headline_one': '{n} MERS case worldwide in the last 90 days',
-    'headline_other': '{n} MERS cases worldwide in the last 90 days',
-    'subline.latest_one': 'Most recent: {country}, {n} case in the week ending {week}.',
-    'subline.latest_other': 'Most recent: {country}, {n} cases in the week ending {week}.',
+    'covid.name': 'COVID-19',
+    'covid.tab.unit': 'cases in the 28 days to {date}',
+    'covid.headline.none': 'No COVID-19 cases reported worldwide in the 28 days to {date}',
+    'covid.headline_one': '{n} COVID-19 case reported worldwide in the 28 days to {date}',
+    'covid.headline_other': '{n} COVID-19 cases reported worldwide in the 28 days to {date}',
+    'covid.change.up': 'That is {percent} more than in the 28 days before ({previous}).',
+    'covid.change.down': 'That is {percent} fewer than in the 28 days before ({previous}).',
+    'covid.change.same': 'That is the same as in the 28 days before.',
+    'covid.reporting': '{reporting} of {places} countries and areas sent WHO a report in that time.',
+    'covid.caveat':
+      'Many countries have reduced testing and reporting, so these figures understate the real number of infections.',
+    'covid.notice.old':
+      'WHO’s most recent COVID-19 figures are for the week ending {week}. Nothing newer has been published.',
+    'covid.curve.caption.cases': 'Weekly COVID-19 cases reported to WHO',
+    'covid.curve.caption.deaths': 'Weekly COVID-19 deaths reported to WHO',
+    'covid.curve.what.cases': 'COVID-19 cases',
+    'covid.curve.what.deaths': 'COVID-19 deaths',
+    'covid.curve.range.all': 'Since 2020',
+    'covid.curve.recent.cases_one': '28 days to {date}: {n} case',
+    'covid.curve.recent.cases_other': '28 days to {date}: {n} cases',
+    'covid.curve.recent.deaths_one': '28 days to {date}: {n} death',
+    'covid.curve.recent.deaths_other': '28 days to {date}: {n} deaths',
+    'covid.fig.cases28': 'Cases, 28 days to {date}',
+    'covid.fig.deaths28': 'Deaths, 28 days to {date}',
+    'covid.fig.prev': '{n} in the 28 days before',
+    'covid.fig.cases': 'Cases since 2020',
+    'covid.fig.deaths': 'Deaths since 2020',
+    'covid.fig.exact': '{n} reported to WHO',
+    'covid.map.heading': 'Where COVID-19 cases are being reported',
+    'covid.map.label':
+      'World map coloured by the number of COVID-19 cases each country reported to WHO in the 28 days to {date}. Every figure is in the table that follows.',
+    'covid.map.legend': 'Cases reported in the 28 days to {date}',
+    'covid.map.bin.5': '100,000 or more',
+    'covid.map.bin.4': '10,000 to 99,999',
+    'covid.map.bin.3': '1,000 to 9,999',
+    'covid.map.bin.2': '100 to 999',
+    'covid.map.bin.1': '1 to 99',
+    'covid.map.bin.0': 'None, or no report',
+    'covid.map.tip.none': 'No report in these 28 days',
+    'covid.map.tip.total': '{n} cases since 2020',
+    'covid.map.note':
+      'The map shows what countries reported, not how widely the virus is spreading: countries that test and report more show more cases.',
+    'covid.table.heading': 'COVID-19 by country',
+    'covid.table.recentOnly': 'Only countries that sent a report in these 28 days',
+    'covid.table.cases28': 'Cases, 28 days',
+    'covid.table.deaths28': 'Deaths, 28 days',
+    'covid.table.cases': 'Cases since 2020',
+    'covid.table.deaths': 'Deaths since 2020',
+    'covid.table.lastReport': 'Latest report',
+    'covid.table.count_one': '{n} country or area',
+    'covid.table.count_other': '{n} countries and areas',
+    'covid.table.note':
+      'The 28 days end on {date}. A dash means WHO received no report for that period. “Latest report” is the end of the most recent week with a report, looking back {weeks} weeks.',
+    'covid.table.unassigned':
+      'The world totals include {cases} cases and {deaths} deaths that WHO does not assign to any country.',
+    'covid.about.heading': 'What COVID-19 is',
+    'covid.about.1':
+      'COVID-19 is the disease caused by the coronavirus SARS-CoV-2, first identified in December 2019.',
+    'covid.about.2':
+      'The virus spreads mainly through the air, in droplets and smaller particles that an infected person breathes out, most easily indoors and in crowded places.',
+    'covid.about.3':
+      'Most people have a mild illness, with symptoms such as fever, cough, sore throat or tiredness, and recover without treatment. Older people and those with chronic conditions are at higher risk of severe illness.',
+    'covid.about.4':
+      'Vaccines lower the risk of severe illness and death. Each country’s health authority decides who is offered them, and when.',
+    'covid.about.5':
+      'WHO declared a public health emergency of international concern in January 2020 and ended it in May 2023. The virus continues to circulate.',
+    'covid.about.6':
+      'If you have symptoms, keep your distance from others where you can and follow your health authority’s advice. Seek medical care promptly if you have difficulty breathing.',
+    'covid.about.more': 'Read the WHO fact sheet',
 
-    'curve.caption': 'Weekly MERS cases reported to WHO since 2012',
-    'curve.label':
-      'Chart of weekly MERS cases reported to WHO from {from} to {to}. The highest week was the one ending {peakWeek}, with {peak} cases. Use the left and right arrow keys to read individual weeks.',
-    'curve.peak': 'Highest week: {n} cases, week ending {week}',
-    'curve.recent_one': 'Last 90 days: {n} case',
-    'curve.recent_other': 'Last 90 days: {n} cases',
+    'mers.headline.none': 'No MERS cases worldwide in the last 90 days',
+    'mers.headline_one': '{n} MERS case worldwide in the last 90 days',
+    'mers.headline_other': '{n} MERS cases worldwide in the last 90 days',
+    'mers.subline_one': 'Most recent: {country}, {n} case in the week ending {week}.',
+    'mers.subline_other': 'Most recent: {country}, {n} cases in the week ending {week}.',
+    'mers.curve.caption.cases': 'Weekly MERS cases reported to WHO',
+    'mers.curve.recent.cases_one': 'Last 90 days: {n} case',
+    'mers.curve.recent.cases_other': 'Last 90 days: {n} cases',
+    'mers.fig.year': 'Cases in {year}',
+    'mers.fig.total': 'Cases since 2012',
+    'mers.fig.deaths': 'Deaths since 2012',
+    'mers.fig.countries': 'Countries with cases',
+    'mers.fig.year.note': '{n} in {previous}',
+    'mers.fig.total.note': 'First case: week ending {week}',
+    'mers.fig.deaths.note':
+      '{share} of reported cases, as of {date}. WHO notes the true share is likely lower, because mild cases often go undetected.',
+    'mers.fig.deaths.source': 'WHO bulletin',
+    'mers.fig.deaths.none': 'Not available',
+    'mers.fig.countries.note_one': '{n} with cases in the last 12 months',
+    'mers.fig.countries.note_other': '{n} with cases in the last 12 months',
+    'mers.map.heading': 'Where MERS cases have been reported',
+    'mers.map.label':
+      'World map coloured by the number of MERS cases each country has reported since 2012. Every figure is in the table that follows.',
+    'mers.map.inset': 'Arabian Peninsula, enlarged',
+    'mers.map.legend': 'Cases since 2012',
+    'mers.map.bin.5': '1,000 or more',
+    'mers.map.bin.4': '100 to 999',
+    'mers.map.bin.3': '10 to 99',
+    'mers.map.bin.2': '2 to 9',
+    'mers.map.bin.1': '1',
+    'mers.map.bin.0': 'None reported',
+    'mers.map.recent': 'Cases in the last 12 months',
+    'mers.map.tip.total_one': '{n} case since 2012',
+    'mers.map.tip.total_other': '{n} cases since 2012',
+    'mers.map.tip.year': '{n} in {year}',
+    'mers.map.tip.latest': 'Most recent: week ending {week}',
+    'mers.map.note':
+      'Countries are shown by where cases were reported, which is not always where the infection happened.',
+    'mers.table.recentOnly': 'Only countries with cases in the last 12 months',
+    'mers.table.total': 'Cases since 2012',
+    'mers.table.year': 'Cases in {year}',
+    'mers.table.latest': 'Most recent case',
+    'mers.table.first': 'First case',
+    'mers.table.count_one': '{n} country',
+    'mers.table.count_other': '{n} countries',
+    'mers.table.recentMark': 'Cases in the last 12 months',
+    'mers.table.note': 'Dates are the end of the week WHO assigns to a case.',
+    'mers.about.heading': 'What MERS is',
+    'mers.about.1':
+      'Middle East respiratory syndrome (MERS) is a respiratory illness caused by a coronavirus, MERS-CoV, first identified in 2012.',
+    'mers.about.2':
+      'Most people are infected through contact with dromedary camels. The virus also passes between people in close contact, mainly in hospitals.',
+    'mers.about.3':
+      'Typical symptoms are fever, cough and shortness of breath. Illness ranges from none at all to severe pneumonia; older people and those with chronic conditions are at higher risk.',
+    'mers.about.4':
+      'There is no licensed vaccine or specific treatment. Care supports the patient through the illness.',
+    'mers.about.5':
+      'To lower the risk, wash your hands before and after touching animals, avoid contact with sick camels, and do not consume raw camel milk or undercooked camel meat.',
+    'mers.about.6':
+      'If you develop fever, cough or breathing difficulty within 14 days of visiting an affected area, contact a doctor and mention where you have been.',
+    'mers.about.more': 'Read the WHO fact sheet',
+    'mers.name': 'MERS',
+    'mers.tab.unit': 'cases in the last 90 days',
+    'mers.curve.what.cases': 'MERS cases',
+    'mers.curve.range.all': 'Since 2012',
+    'mers.table.heading': 'MERS cases by country',
+
+    'curve.peak.cases': 'Highest week: {n} cases, week ending {week}',
     'curve.week': 'Week ending {week}',
-    'curve.cases_one': '{n} case',
-    'curve.cases_other': '{n} cases',
-    'curve.table': 'Show cases by year as a table',
     'curve.year': 'Year',
     'curve.cases': 'Cases',
     'curve.sofar': '{year}, so far',
+    'curve.range.label': 'Period',
+    'curve.range.year': 'Last 12 months',
+    'curve.measure.label': 'Figure shown',
+    'curve.measure.cases': 'Cases',
+    'curve.measure.deaths': 'Deaths',
+    'curve.label':
+      'Chart of weekly {what} reported to WHO from {from} to {to}. The highest week was the one ending {peakWeek}, with {peak}. Use the left and right arrow keys to read individual weeks.',
+    'curve.peak.deaths': 'Highest week: {n} deaths, week ending {week}',
+    'curve.table': 'Show the figures by year as a table',
+    'curve.deaths': 'Deaths',
+
+    'count.cases_one': '{n} case',
+    'count.cases_other': '{n} cases',
+    'count.deaths_one': '{n} death',
+    'count.deaths_other': '{n} deaths',
+
     'source.who': 'Source: World Health Organization.',
 
     'figures.heading': 'Key figures',
-    'figures.year': 'Cases in {year}',
-    'figures.total': 'Cases since 2012',
-    'figures.deaths': 'Deaths since 2012',
-    'figures.countries': 'Countries with cases',
-    'figures.year.note': '{n} in {previous}',
-    'figures.total.note': 'First case: week ending {week}',
-    'figures.deaths.note':
-      '{share} of reported cases, as of {date}. WHO notes the true share is likely lower, because mild cases often go undetected.',
-    'figures.deaths.source': 'WHO bulletin',
-    'figures.deaths.none': 'Not available',
-    'figures.countries.note_one': '{n} with cases in the last 12 months',
-    'figures.countries.note_other': '{n} with cases in the last 12 months',
 
     'risk.heading': 'Official risk assessments',
     'risk.intro': 'These are the agencies’ own assessments. This site does not assess risk.',
@@ -90,45 +225,21 @@ export const messages = {
     'recent.total': 'Country total',
     'recent.note':
       'WHO assigns each case to a week. That week can be earlier than the date the case was announced.',
+
     'bulletins.heading': 'WHO outbreak bulletins',
     'bulletins.note': 'Titles are shown as published by WHO, in English.',
     'bulletins.none': 'No bulletins available.',
 
-    'map.heading': 'Where cases have been reported',
-    'map.label':
-      'World map coloured by the number of MERS cases each country has reported since 2012. Every figure is in the table that follows.',
-    'map.inset': 'Arabian Peninsula, enlarged',
-    'map.legend': 'Cases since 2012',
-    'map.bin.5': '1,000 or more',
-    'map.bin.4': '100 to 999',
-    'map.bin.3': '10 to 99',
-    'map.bin.2': '2 to 9',
-    'map.bin.1': '1',
-    'map.bin.0': 'None reported',
-    'map.recent': 'Cases in the last 12 months',
-    'map.tip.total_one': '{n} case since 2012',
-    'map.tip.total_other': '{n} cases since 2012',
-    'map.tip.year': '{n} in {year}',
-    'map.tip.latest': 'Most recent: week ending {week}',
-    'map.note': 'Countries are shown by where cases were reported, which is not always where the infection happened.',
-
-    'table.heading': 'Cases by country',
     'table.search': 'Search countries',
-    'table.recentOnly': 'Only countries with cases in the last 12 months',
     'table.country': 'Country',
     'table.region': 'WHO region',
-    'table.total': 'Cases since 2012',
-    'table.year': 'Cases in {year}',
-    'table.latest': 'Most recent case',
-    'table.first': 'First case',
     'table.sort': 'Sort by {column}',
-    'table.count_one': '{n} country',
-    'table.count_other': '{n} countries',
     'table.showing': 'Showing {shown} of {total} countries',
     'table.empty': 'No country matches your search.',
     'table.clear': 'Clear search',
-    'table.recentMark': 'Cases in the last 12 months',
-    'table.weeks': 'Dates are the end of the week WHO assigns to a case.',
+    'table.showAll': 'Show all {n}',
+    'table.showFewer': 'Show fewer',
+
     'region.AFR': 'Africa',
     'region.AMR': 'Americas',
     'region.SEAR': 'South-East Asia',
@@ -137,19 +248,6 @@ export const messages = {
     'region.WPR': 'Western Pacific',
     'region.none': 'Not assigned',
 
-    'about.heading': 'What MERS is',
-    'about.1':
-      'Middle East respiratory syndrome (MERS) is a respiratory illness caused by a coronavirus, MERS-CoV, first identified in 2012.',
-    'about.2':
-      'Most people are infected through contact with dromedary camels. The virus also passes between people in close contact, mainly in hospitals.',
-    'about.3':
-      'Typical symptoms are fever, cough and shortness of breath. Illness ranges from none at all to severe pneumonia; older people and those with chronic conditions are at higher risk.',
-    'about.4': 'There is no licensed vaccine or specific treatment. Care supports the patient through the illness.',
-    'about.5':
-      'To lower the risk, wash your hands before and after touching animals, avoid contact with sick camels, and do not consume raw camel milk or undercooked camel meat.',
-    'about.6':
-      'If you develop fever, cough or breathing difficulty within 14 days of visiting an affected area, contact a doctor and mention where you have been.',
-    'about.more': 'Read the WHO fact sheet',
     'about.disclaimer': 'This is general information, not medical advice.',
 
     'links.heading': 'Official sources',
@@ -159,13 +257,12 @@ export const messages = {
     'support.recipient': 'Donations go to {recipient}.',
     'support.external':
       'The button opens the recipient’s own donation page. This site does not handle money or payment details.',
-    'support.unset':
-      'Donations are not set up yet. This site does not collect money or payment details.',
+    'support.unset': 'Donations are not set up yet. This site does not collect money or payment details.',
 
     'disclaimer.heading': 'Disclaimer',
     'disclaimer.official.t': 'Not an official source',
     'disclaimer.official.d':
-      'MERS Tracker is an independent project. It is not affiliated with, endorsed by or run on behalf of the World Health Organization, the European Centre for Disease Prevention and Control or any government or health authority. Those organisations are named only to credit the sources of the data.',
+      'Coronavirus Tracker is an independent project. It is not affiliated with, endorsed by or run on behalf of the World Health Organization, the European Centre for Disease Prevention and Control or any government or health authority. Those organisations are named only to credit the sources of the data.',
     'disclaimer.medical.t': 'Not medical advice',
     'disclaimer.medical.d':
       'The site gives general information. It is not medical advice and does not replace a doctor, a pharmacist or your local health authority. If you feel unwell or think you may have been exposed to the virus, contact a health professional. In an emergency, call your local emergency number.',
@@ -188,7 +285,7 @@ export const messages = {
     'licence.heading': 'Licence and credits',
     'licence.data.t': 'Case data',
     'licence.data.d':
-      'Used under the Creative Commons Attribution 4.0 licence and WHO’s terms for datasets. The weekly totals are WHO’s. This site calculates the yearly, 90-day and 12-month figures from them. WHO does not endorse this site or its figures.',
+      'Used under the Creative Commons Attribution 4.0 licence and WHO’s terms for datasets. Weekly counts and totals are WHO’s. This site calculates the 28-day, 90-day, 12-month and yearly figures from them. WHO does not endorse this site or its figures.',
     'licence.cc': 'CC BY 4.0 licence',
     'licence.data.terms': 'WHO terms for datasets',
     'licence.risk.t': 'Risk levels and bulletins',
@@ -207,23 +304,30 @@ export const messages = {
     'licence.other.font': 'Read the font licence',
 
     'footer.independent':
-      'MERS Tracker is an independent project. It is not an official source and does not give medical advice.',
+      'Coronavirus Tracker is an independent project. It is not an official source and does not give medical advice.',
     'footer.method': 'How the data is updated',
     'footer.data': 'Download the data (JSON)',
     'footer.code': 'Source code',
-    'noscript':
-      'This page needs JavaScript to show the figures. The official sources are listed below.',
+
+    'noscript': 'This page needs JavaScript to show the figures. The official sources are listed below.',
   },
 
   it: {
-    'meta.title': 'MERS Tracker – Casi di MERS-CoV per paese, mappa e dati',
+    'meta.title': 'Coronavirus Tracker – Casi di COVID-19 e MERS per paese',
     'meta.description':
-      'Quadro indipendente e aggiornato automaticamente su MERS-CoV: casi per paese, mappa, ultime segnalazioni e valutazioni ufficiali del rischio di OMS ed ECDC.',
+      'Quadro indipendente e aggiornato in automatico su COVID-19 e MERS: casi e decessi più recenti per paese, mappe e andamento, da fonti ufficiali OMS ed ECDC.',
 
     'skip': 'Vai al contenuto',
-    'brand.note': 'Quadro indipendente su MERS-CoV, basato su dati ufficiali',
+
+    'brand.note': 'Quadro indipendente su COVID-19 e MERS, basato su dati ufficiali',
+
     'lang.label': 'Lingua',
+
     'nav.donate': 'Dona',
+
+    'tabs.label': 'Virus',
+
+    'tab.unavailable': 'Dati non disponibili',
 
     'status.loading': 'Caricamento dei dati più recenti…',
     'status.checked': 'Ultimo controllo: {checked}.',
@@ -232,6 +336,7 @@ export const messages = {
     'status.error.body':
       'Ricarica la pagina per riprovare. Le fonti ufficiali elencate più in basso restano disponibili.',
     'status.reload': 'Ricarica',
+
     'notice.stale':
       'Gli aggiornamenti automatici non vengono eseguiti dal {checked}. I dati potrebbero non essere aggiornati: consulta le fonti ufficiali più in basso.',
     'notice.sum':
@@ -239,40 +344,166 @@ export const messages = {
     'notice.partial':
       'All’ultimo aggiornamento alcune fonti non erano leggibili. Sono mostrati i loro ultimi valori pubblicati.',
 
-    'headline.none': 'Nessun caso di MERS nel mondo negli ultimi 90 giorni',
-    'headline_one': '{n} caso di MERS nel mondo negli ultimi 90 giorni',
-    'headline_other': '{n} casi di MERS nel mondo negli ultimi 90 giorni',
-    'subline.latest_one': 'Più recente: {country}, {n} caso nella settimana conclusa il {week}.',
-    'subline.latest_other': 'Più recenti: {country}, {n} casi nella settimana conclusa il {week}.',
+    'covid.name': 'COVID-19',
+    'covid.tab.unit': 'casi nei 28 giorni fino al {date}',
+    'covid.headline.none': 'Nessun caso di COVID-19 segnalato nel mondo nei 28 giorni fino al {date}',
+    'covid.headline_one': '{n} caso di COVID-19 segnalato nel mondo nei 28 giorni fino al {date}',
+    'covid.headline_other': '{n} casi di COVID-19 segnalati nel mondo nei 28 giorni fino al {date}',
+    'covid.change.up': 'È il {percent} in più rispetto ai 28 giorni precedenti ({previous}).',
+    'covid.change.down': 'È il {percent} in meno rispetto ai 28 giorni precedenti ({previous}).',
+    'covid.change.same': 'È lo stesso numero dei 28 giorni precedenti.',
+    'covid.reporting': 'In quel periodo {reporting} paesi e aree su {places} hanno inviato dati all’OMS.',
+    'covid.caveat':
+      'Molti paesi hanno ridotto test e segnalazioni: questi numeri sono quindi inferiori alle infezioni reali.',
+    'covid.notice.old':
+      'I dati OMS più recenti su COVID-19 riguardano la settimana conclusa il {week}. Non è stato pubblicato nulla di più nuovo.',
+    'covid.curve.caption.cases': 'Casi settimanali di COVID-19 segnalati all’OMS',
+    'covid.curve.caption.deaths': 'Decessi settimanali per COVID-19 segnalati all’OMS',
+    'covid.curve.what.cases': 'casi di COVID-19',
+    'covid.curve.what.deaths': 'decessi per COVID-19',
+    'covid.curve.range.all': 'Dal 2020',
+    'covid.curve.recent.cases_one': '28 giorni fino al {date}: {n} caso',
+    'covid.curve.recent.cases_other': '28 giorni fino al {date}: {n} casi',
+    'covid.curve.recent.deaths_one': '28 giorni fino al {date}: {n} decesso',
+    'covid.curve.recent.deaths_other': '28 giorni fino al {date}: {n} decessi',
+    'covid.fig.cases28': 'Casi, 28 giorni fino al {date}',
+    'covid.fig.deaths28': 'Decessi, 28 giorni fino al {date}',
+    'covid.fig.prev': '{n} nei 28 giorni precedenti',
+    'covid.fig.cases': 'Casi dal 2020',
+    'covid.fig.deaths': 'Decessi dal 2020',
+    'covid.fig.exact': '{n} segnalati all’OMS',
+    'covid.map.heading': 'Dove vengono segnalati casi di COVID-19',
+    'covid.map.label':
+      'Mappa del mondo colorata in base al numero di casi di COVID-19 che ciascun paese ha segnalato all’OMS nei 28 giorni fino al {date}. Tutti i dati sono nella tabella che segue.',
+    'covid.map.legend': 'Casi segnalati nei 28 giorni fino al {date}',
+    'covid.map.bin.5': '100.000 o più',
+    'covid.map.bin.4': 'Da 10.000 a 99.999',
+    'covid.map.bin.3': 'Da 1.000 a 9.999',
+    'covid.map.bin.2': 'Da 100 a 999',
+    'covid.map.bin.1': 'Da 1 a 99',
+    'covid.map.bin.0': 'Nessuno, o nessun dato inviato',
+    'covid.map.tip.none': 'Nessun dato inviato in questi 28 giorni',
+    'covid.map.tip.total': '{n} casi dal 2020',
+    'covid.map.note':
+      'La mappa mostra ciò che i paesi hanno segnalato, non quanto circola il virus: chi fa più test e invia più dati risulta con più casi.',
+    'covid.table.heading': 'COVID-19 per paese',
+    'covid.table.recentOnly': 'Solo paesi che hanno inviato dati in questi 28 giorni',
+    'covid.table.cases28': 'Casi, 28 giorni',
+    'covid.table.deaths28': 'Decessi, 28 giorni',
+    'covid.table.cases': 'Casi dal 2020',
+    'covid.table.deaths': 'Decessi dal 2020',
+    'covid.table.lastReport': 'Ultimo dato inviato',
+    'covid.table.count_one': '{n} paese o area',
+    'covid.table.count_other': '{n} paesi e aree',
+    'covid.table.note':
+      'I 28 giorni terminano il {date}. Il trattino indica che l’OMS non ha ricevuto dati per quel periodo. “Ultimo dato inviato” è la fine della settimana più recente con dati, nelle ultime {weeks} settimane.',
+    'covid.table.unassigned':
+      'I totali mondiali includono {cases} casi e {deaths} decessi che l’OMS non attribuisce ad alcun paese.',
+    'covid.about.heading': 'Che cos’è il COVID-19',
+    'covid.about.1':
+      'Il COVID-19 è la malattia causata dal coronavirus SARS-CoV-2, identificato per la prima volta nel dicembre 2019.',
+    'covid.about.2':
+      'Il virus si trasmette soprattutto per via aerea, attraverso goccioline e particelle più piccole emesse da una persona infetta, più facilmente al chiuso e nei luoghi affollati.',
+    'covid.about.3':
+      'Nella maggior parte dei casi la malattia è lieve, con sintomi come febbre, tosse, mal di gola o stanchezza, e si guarisce senza cure. Anziani e persone con malattie croniche corrono un rischio maggiore di forme gravi.',
+    'covid.about.4':
+      'I vaccini riducono il rischio di malattia grave e di morte. Sono le autorità sanitarie di ciascun paese a stabilire a chi offrirli, e quando.',
+    'covid.about.5':
+      'L’OMS ha dichiarato un’emergenza di sanità pubblica di rilevanza internazionale nel gennaio 2020 e l’ha revocata nel maggio 2023. Il virus continua a circolare.',
+    'covid.about.6':
+      'Se hai sintomi, tieniti a distanza dagli altri quando puoi e segui le indicazioni della tua autorità sanitaria. Rivolgiti subito a un medico se hai difficoltà a respirare.',
+    'covid.about.more': 'Leggi la scheda dell’OMS (in inglese)',
 
-    'curve.caption': 'Casi settimanali di MERS segnalati all’OMS dal 2012',
-    'curve.label':
-      'Grafico dei casi settimanali di MERS segnalati all’OMS dal {from} al {to}. La settimana con più casi è quella conclusa il {peakWeek}, con {peak} casi. Usa le frecce sinistra e destra per leggere le singole settimane.',
-    'curve.peak': 'Settimana con più casi: {n}, conclusa il {week}',
-    'curve.recent_one': 'Ultimi 90 giorni: {n} caso',
-    'curve.recent_other': 'Ultimi 90 giorni: {n} casi',
+    'mers.headline.none': 'Nessun caso di MERS nel mondo negli ultimi 90 giorni',
+    'mers.headline_one': '{n} caso di MERS nel mondo negli ultimi 90 giorni',
+    'mers.headline_other': '{n} casi di MERS nel mondo negli ultimi 90 giorni',
+    'mers.subline_one': 'Più recente: {country}, {n} caso nella settimana conclusa il {week}.',
+    'mers.subline_other': 'Più recenti: {country}, {n} casi nella settimana conclusa il {week}.',
+    'mers.curve.caption.cases': 'Casi settimanali di MERS segnalati all’OMS',
+    'mers.curve.recent.cases_one': 'Ultimi 90 giorni: {n} caso',
+    'mers.curve.recent.cases_other': 'Ultimi 90 giorni: {n} casi',
+    'mers.fig.year': 'Casi nel {year}',
+    'mers.fig.total': 'Casi dal 2012',
+    'mers.fig.deaths': 'Decessi dal 2012',
+    'mers.fig.countries': 'Paesi con casi',
+    'mers.fig.year.note': '{n} nel {previous}',
+    'mers.fig.total.note': 'Primo caso: settimana conclusa il {week}',
+    'mers.fig.deaths.note':
+      '{share} dei casi segnalati, al {date}. L’OMS precisa che la quota reale è probabilmente più bassa, perché i casi lievi spesso non vengono individuati.',
+    'mers.fig.deaths.source': 'Bollettino OMS',
+    'mers.fig.deaths.none': 'Non disponibile',
+    'mers.fig.countries.note_one': '{n} con casi negli ultimi 12 mesi',
+    'mers.fig.countries.note_other': '{n} con casi negli ultimi 12 mesi',
+    'mers.map.heading': 'Dove sono stati segnalati casi di MERS',
+    'mers.map.label':
+      'Mappa del mondo colorata in base al numero di casi di MERS segnalati da ciascun paese dal 2012. Tutti i dati sono nella tabella che segue.',
+    'mers.map.inset': 'Penisola arabica, ingrandita',
+    'mers.map.legend': 'Casi dal 2012',
+    'mers.map.bin.5': '1.000 o più',
+    'mers.map.bin.4': 'Da 100 a 999',
+    'mers.map.bin.3': 'Da 10 a 99',
+    'mers.map.bin.2': 'Da 2 a 9',
+    'mers.map.bin.1': '1',
+    'mers.map.bin.0': 'Nessuno segnalato',
+    'mers.map.recent': 'Casi negli ultimi 12 mesi',
+    'mers.map.tip.total_one': '{n} caso dal 2012',
+    'mers.map.tip.total_other': '{n} casi dal 2012',
+    'mers.map.tip.year': '{n} nel {year}',
+    'mers.map.tip.latest': 'Più recente: settimana conclusa il {week}',
+    'mers.map.note':
+      'I paesi sono quelli che hanno segnalato i casi, non sempre quelli in cui è avvenuto il contagio.',
+    'mers.table.recentOnly': 'Solo paesi con casi negli ultimi 12 mesi',
+    'mers.table.total': 'Casi dal 2012',
+    'mers.table.year': 'Casi nel {year}',
+    'mers.table.latest': 'Caso più recente',
+    'mers.table.first': 'Primo caso',
+    'mers.table.count_one': '{n} paese',
+    'mers.table.count_other': '{n} paesi',
+    'mers.table.recentMark': 'Casi negli ultimi 12 mesi',
+    'mers.table.note': 'Le date indicano la fine della settimana a cui l’OMS attribuisce il caso.',
+    'mers.about.heading': 'Che cos’è la MERS',
+    'mers.about.1':
+      'La sindrome respiratoria mediorientale (MERS) è una malattia respiratoria causata da un coronavirus, il MERS-CoV, identificato per la prima volta nel 2012.',
+    'mers.about.2':
+      'La maggior parte delle persone si infetta attraverso il contatto con i dromedari. Il virus passa anche da persona a persona nei contatti stretti, soprattutto negli ospedali.',
+    'mers.about.3':
+      'I sintomi tipici sono febbre, tosse e difficoltà respiratoria. Si va dall’assenza di sintomi alla polmonite grave; anziani e persone con malattie croniche corrono un rischio maggiore.',
+    'mers.about.4': 'Non esistono vaccini autorizzati né terapie specifiche. Le cure sono di supporto.',
+    'mers.about.5':
+      'Per ridurre il rischio, lavati le mani prima e dopo il contatto con animali, evita i dromedari malati e non consumare latte crudo di cammella o carne poco cotta.',
+    'mers.about.6':
+      'Se entro 14 giorni dal rientro da una zona colpita compaiono febbre, tosse o difficoltà respiratoria, contatta un medico e indica dove sei stato.',
+    'mers.about.more': 'Leggi la scheda dell’OMS (in inglese)',
+    'mers.name': 'MERS',
+    'mers.tab.unit': 'casi negli ultimi 90 giorni',
+    'mers.curve.what.cases': 'casi di MERS',
+    'mers.curve.range.all': 'Dal 2012',
+    'mers.table.heading': 'Casi di MERS per paese',
+
+    'curve.peak.cases': 'Settimana con più casi: {n}, conclusa il {week}',
     'curve.week': 'Settimana conclusa il {week}',
-    'curve.cases_one': '{n} caso',
-    'curve.cases_other': '{n} casi',
-    'curve.table': 'Mostra i casi per anno in tabella',
     'curve.year': 'Anno',
     'curve.cases': 'Casi',
     'curve.sofar': '{year}, finora',
+    'curve.range.label': 'Periodo',
+    'curve.range.year': 'Ultimi 12 mesi',
+    'curve.measure.label': 'Dato mostrato',
+    'curve.measure.cases': 'Casi',
+    'curve.measure.deaths': 'Decessi',
+    'curve.label':
+      'Grafico settimanale dei {what} segnalati all’OMS dal {from} al {to}. La settimana con il valore più alto è quella conclusa il {peakWeek}, con {peak}. Usa le frecce sinistra e destra per leggere le singole settimane.',
+    'curve.peak.deaths': 'Settimana con più decessi: {n}, conclusa il {week}',
+    'curve.table': 'Mostra i dati per anno in tabella',
+    'curve.deaths': 'Decessi',
+
+    'count.cases_one': '{n} caso',
+    'count.cases_other': '{n} casi',
+    'count.deaths_one': '{n} decesso',
+    'count.deaths_other': '{n} decessi',
+
     'source.who': 'Fonte: Organizzazione mondiale della sanità.',
 
     'figures.heading': 'Dati principali',
-    'figures.year': 'Casi nel {year}',
-    'figures.total': 'Casi dal 2012',
-    'figures.deaths': 'Decessi dal 2012',
-    'figures.countries': 'Paesi con casi',
-    'figures.year.note': '{n} nel {previous}',
-    'figures.total.note': 'Primo caso: settimana conclusa il {week}',
-    'figures.deaths.note':
-      '{share} dei casi segnalati, al {date}. L’OMS precisa che la quota reale è probabilmente più bassa, perché i casi lievi spesso non vengono individuati.',
-    'figures.deaths.source': 'Bollettino OMS',
-    'figures.deaths.none': 'Non disponibile',
-    'figures.countries.note_one': '{n} con casi negli ultimi 12 mesi',
-    'figures.countries.note_other': '{n} con casi negli ultimi 12 mesi',
 
     'risk.heading': 'Valutazioni ufficiali del rischio',
     'risk.intro': 'Sono le valutazioni delle agenzie. Questo sito non valuta il rischio.',
@@ -297,47 +528,22 @@ export const messages = {
     'recent.country': 'Paese',
     'recent.added': 'Nuovi casi',
     'recent.total': 'Totale del paese',
-    'recent.note':
-      'L’OMS attribuisce ogni caso a una settimana, che può precedere la data dell’annuncio.',
+    'recent.note': 'L’OMS attribuisce ogni caso a una settimana, che può precedere la data dell’annuncio.',
+
     'bulletins.heading': 'Bollettini OMS sui focolai',
     'bulletins.note': 'I titoli sono riportati come pubblicati dall’OMS, in inglese.',
     'bulletins.none': 'Nessun bollettino disponibile.',
 
-    'map.heading': 'Dove sono stati segnalati casi',
-    'map.label':
-      'Mappa del mondo colorata in base al numero di casi di MERS segnalati da ciascun paese dal 2012. Tutti i dati sono nella tabella che segue.',
-    'map.inset': 'Penisola arabica, ingrandita',
-    'map.legend': 'Casi dal 2012',
-    'map.bin.5': '1.000 o più',
-    'map.bin.4': 'Da 100 a 999',
-    'map.bin.3': 'Da 10 a 99',
-    'map.bin.2': 'Da 2 a 9',
-    'map.bin.1': '1',
-    'map.bin.0': 'Nessuno segnalato',
-    'map.recent': 'Casi negli ultimi 12 mesi',
-    'map.tip.total_one': '{n} caso dal 2012',
-    'map.tip.total_other': '{n} casi dal 2012',
-    'map.tip.year': '{n} nel {year}',
-    'map.tip.latest': 'Più recente: settimana conclusa il {week}',
-    'map.note': 'I paesi sono quelli che hanno segnalato i casi, non sempre quelli in cui è avvenuto il contagio.',
-
-    'table.heading': 'Casi per paese',
     'table.search': 'Cerca un paese',
-    'table.recentOnly': 'Solo paesi con casi negli ultimi 12 mesi',
     'table.country': 'Paese',
     'table.region': 'Regione OMS',
-    'table.total': 'Casi dal 2012',
-    'table.year': 'Casi nel {year}',
-    'table.latest': 'Caso più recente',
-    'table.first': 'Primo caso',
     'table.sort': 'Ordina per {column}',
-    'table.count_one': '{n} paese',
-    'table.count_other': '{n} paesi',
     'table.showing': '{shown} paesi su {total}',
     'table.empty': 'Nessun paese corrisponde alla ricerca.',
     'table.clear': 'Cancella la ricerca',
-    'table.recentMark': 'Casi negli ultimi 12 mesi',
-    'table.weeks': 'Le date indicano la fine della settimana a cui l’OMS attribuisce il caso.',
+    'table.showAll': 'Mostra tutti e {n}',
+    'table.showFewer': 'Mostra meno',
+
     'region.AFR': 'Africa',
     'region.AMR': 'Americhe',
     'region.SEAR': 'Sud-est asiatico',
@@ -346,19 +552,6 @@ export const messages = {
     'region.WPR': 'Pacifico occidentale',
     'region.none': 'Non assegnata',
 
-    'about.heading': 'Che cos’è la MERS',
-    'about.1':
-      'La sindrome respiratoria mediorientale (MERS) è una malattia respiratoria causata da un coronavirus, il MERS-CoV, identificato per la prima volta nel 2012.',
-    'about.2':
-      'La maggior parte delle persone si infetta attraverso il contatto con i dromedari. Il virus passa anche da persona a persona nei contatti stretti, soprattutto negli ospedali.',
-    'about.3':
-      'I sintomi tipici sono febbre, tosse e difficoltà respiratoria. Si va dall’assenza di sintomi alla polmonite grave; anziani e persone con malattie croniche corrono un rischio maggiore.',
-    'about.4': 'Non esistono vaccini autorizzati né terapie specifiche. Le cure sono di supporto.',
-    'about.5':
-      'Per ridurre il rischio, lavati le mani prima e dopo il contatto con animali, evita i dromedari malati e non consumare latte crudo di cammella o carne poco cotta.',
-    'about.6':
-      'Se entro 14 giorni dal rientro da una zona colpita compaiono febbre, tosse o difficoltà respiratoria, contatta un medico e indica dove sei stato.',
-    'about.more': 'Leggi la scheda dell’OMS (in inglese)',
     'about.disclaimer': 'Sono informazioni generali, non un parere medico.',
 
     'links.heading': 'Fonti ufficiali',
@@ -374,7 +567,7 @@ export const messages = {
     'disclaimer.heading': 'Avvertenze',
     'disclaimer.official.t': 'Non è una fonte ufficiale',
     'disclaimer.official.d':
-      'MERS Tracker è un progetto indipendente. Non è affiliato all’Organizzazione mondiale della sanità, al Centro europeo per la prevenzione e il controllo delle malattie né ad alcun governo o autorità sanitaria; non è approvato da loro e non opera per loro conto. Queste organizzazioni sono citate solo per indicare le fonti dei dati.',
+      'Coronavirus Tracker è un progetto indipendente. Non è affiliato all’Organizzazione mondiale della sanità, al Centro europeo per la prevenzione e il controllo delle malattie né ad alcun governo o autorità sanitaria; non è approvato da loro e non opera per loro conto. Queste organizzazioni sono citate solo per indicare le fonti dei dati.',
     'disclaimer.medical.t': 'Non è un parere medico',
     'disclaimer.medical.d':
       'Il sito dà informazioni generali. Non è un parere medico e non sostituisce il medico, il farmacista o l’autorità sanitaria locale. Se non stai bene o pensi di essere stato esposto al virus, contatta un professionista sanitario. In caso di emergenza chiama il numero di emergenza del paese in cui ti trovi.',
@@ -397,7 +590,7 @@ export const messages = {
     'licence.heading': 'Licenza e crediti',
     'licence.data.t': 'Dati sui casi',
     'licence.data.d':
-      'Usati con licenza Creative Commons Attribuzione 4.0 e secondo le condizioni dell’OMS per i dataset. I totali settimanali sono dell’OMS. I dati per anno, a 90 giorni e a 12 mesi sono calcolati da questo sito a partire da quei totali. L’OMS non approva questo sito né i suoi dati.',
+      'Usati con licenza Creative Commons Attribuzione 4.0 e secondo le condizioni dell’OMS per i dataset. I conteggi settimanali e i totali sono dell’OMS. I dati a 28 giorni, a 90 giorni, a 12 mesi e per anno sono calcolati da questo sito a partire da quelli. L’OMS non approva questo sito né i suoi dati.',
     'licence.cc': 'Licenza CC BY 4.0',
     'licence.data.terms': 'Condizioni dell’OMS per i dataset (in inglese)',
     'licence.risk.t': 'Livelli di rischio e bollettini',
@@ -416,10 +609,11 @@ export const messages = {
     'licence.other.font': 'Leggi la licenza del carattere (in inglese)',
 
     'footer.independent':
-      'MERS Tracker è un progetto indipendente. Non è una fonte ufficiale e non dà pareri medici.',
+      'Coronavirus Tracker è un progetto indipendente. Non è una fonte ufficiale e non dà pareri medici.',
     'footer.method': 'Come vengono aggiornati i dati',
     'footer.data': 'Scarica i dati (JSON)',
     'footer.code': 'Codice sorgente',
+
     'noscript':
       'Questa pagina richiede JavaScript per mostrare i dati. Le fonti ufficiali sono elencate più in basso.',
   },

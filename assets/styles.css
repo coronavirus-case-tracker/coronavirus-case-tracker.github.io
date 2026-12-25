@@ -1,4 +1,4 @@
-/* MERS Tracker
+/* Coronavirus Tracker
    One typeface (Atkinson Hyperlegible Next), one data hue (teal), one signal
    colour (amber, for "recent"). Structure comes from rules and space, not boxes. */
 
@@ -296,6 +296,73 @@ body:not(.is-ready) .needs-data {
   max-width: var(--measure);
 }
 
+/* The two viruses side by side, each with its headline number. The one shown
+   in detail below is filled, like the pressed side of the language switch. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tab {
+  appearance: none;
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.75rem 1rem 0.875rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab + .tab {
+  border-left: 1px solid var(--ink);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tab:not([aria-selected='true']):hover .tab__name {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.tab:disabled {
+  color: var(--ink-2);
+  cursor: default;
+}
+
+.tab:focus-visible {
+  outline-offset: -5px;
+}
+
+.tab__name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.tab__value {
+  font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab__unit {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
 h1 {
   margin-top: clamp(1.5rem, 4vw, 3rem);
   max-width: 20ch;
@@ -311,6 +378,13 @@ h1 {
   max-width: var(--measure);
   font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
   line-height: 1.4;
+}
+
+.lead__note {
+  margin-top: 0.75rem;
+  max-width: var(--measure);
+  font-size: 0.9375rem;
+  color: var(--ink-2);
 }
 
 h2 {
@@ -376,6 +450,49 @@ h3 {
 
 .curve figcaption {
   font-weight: 650;
+}
+
+.curve__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.curve__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+/* Small two-way switches: what the chart shows, and over which period. */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--ink-2);
+  border-radius: 3px;
+}
+
+.seg button {
+  appearance: none;
+  border: 0;
+  padding: 0.4375rem 0.625rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-left: 1px solid var(--ink-2);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .curve__plot {
@@ -545,9 +662,15 @@ table.plain {
 
 .plain + .small,
 .bulletins + .small,
-.table-scroll + .empty,
-.table-scroll ~ .small {
+.table-scroll ~ .empty,
+.table-scroll ~ .more,
+.table-scroll ~ .small,
+.about-more {
   margin-top: 0.75rem;
+}
+
+.more {
+  font-size: 0.9375rem;
 }
 
 /* ---------- Key figures ---------- */
@@ -693,6 +816,10 @@ table.plain {
   }
 }
 
+.map.map--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .map svg {
   display: block;
   width: 100%;
@@ -727,7 +854,8 @@ table.plain {
 .b4 { fill: var(--b4); background: var(--b4); }
 .b5 { fill: var(--b5); background: var(--b5); }
 
-.land:not(.b0):hover {
+.land:not(.b0):hover,
+.land.has-data:hover {
   stroke: var(--ink);
   stroke-width: 1.5px;
 }
@@ -871,6 +999,17 @@ table.plain {
 
 .countries thead th[aria-sort] button {
   color: var(--ink);
+}
+
+/* In number columns the sort mark sits before the label, so labels and figures share a right edge. */
+.countries thead th.num button {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+}
+
+.countries thead th.num .sort-mark {
+  margin: 0 0.25rem 0 0;
 }
 
 .sort-mark {

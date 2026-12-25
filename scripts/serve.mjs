@@ -35,4 +35,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`MERS Tracker: http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Coronavirus Tracker: http://localhost:${port}`));

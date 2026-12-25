@@ -103,14 +103,14 @@ test('a downward revision keeps yearly figures consistent with the total', () =>
 test('unknown places are kept, regional aggregates are ignored', () => {
   const extra = [
     ...rows,
-    { DIM_GEO_CODE_M49: '398', DIM_GEO_CODE_TYPE: 'COUNTRY', DIM_TIME: '2026-12-27', VALUE_NUMERIC: 2 },
+    { DIM_GEO_CODE_M49: '998', DIM_GEO_CODE_TYPE: 'COUNTRY', DIM_TIME: '2026-12-27', VALUE_NUMERIC: 2 },
     { DIM_GEO_CODE_M49: '957', DIM_GEO_CODE_TYPE: 'WHOREGION', DIM_TIME: '2026-12-27', VALUE_NUMERIC: 2429 },
   ];
   const c = buildCases(extra, ref);
   assert.equal(c.global.countries, 28);
   assert.equal(c.countrySum, 2651);
-  const unknown = c.countries.find((x) => x.m49 === '398');
-  assert.equal(unknown.name, 'Area 398');
+  const unknown = c.countries.find((x) => x.m49 === '998');
+  assert.equal(unknown.name, 'Area 998');
   assert.equal(unknown.iso2, null);
 });
 

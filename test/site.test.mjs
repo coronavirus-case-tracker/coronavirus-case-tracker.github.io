@@ -20,6 +20,16 @@ const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => ({
   rel: /rel="([^"]*)"/.exec(tag)?.[1] ?? '',
 }));
 
+test('each virus has the same set of texts where the page needs both', () => {
+  const shared = ['name', 'tab.unit', 'curve.caption.cases', 'curve.what.cases', 'curve.range.all', 'map.heading', 'map.label', 'map.legend', 'map.note', 'table.heading', 'table.recentOnly', 'table.count_one', 'table.count_other', 'about.heading', 'about.more'];
+  const numbered = [...[0, 1, 2, 3, 4, 5].map((n) => `map.bin.${n}`), ...[1, 2, 3, 4, 5, 6].map((n) => `about.${n}`)];
+  for (const virus of ['covid', 'mers']) {
+    for (const key of [...shared, ...numbered]) assert.ok(messages.en[`${virus}.${key}`], `${virus}.${key}`);
+  }
+  assert.match(html, /id="tab-covid"[^>]*aria-selected="true"/);
+  assert.match(html, /id="tab-mers"/);
+});
+
 test('every text key exists in English and in Italian', () => {
   assert.deepEqual(Object.keys(messages.it).sort(), Object.keys(messages.en).sort());
   for (const [lang, table] of Object.entries(messages)) {
@@ -31,7 +41,7 @@ test('every text key exists in English and in Italian', () => {
 });
 
 test('the page carries the disclaimer and the licence, and the footer links to both', () => {
-  for (const id of ['disclaimer', 'licence', 'who-citation', 'publisher']) {
+  for (const id of ['disclaimer', 'licence', 'who-citation-covid', 'who-citation-mers', 'publisher']) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
   for (const part of ['official', 'medical', 'accuracy', 'warranty', 'links', 'privacy']) {
@@ -58,7 +68,7 @@ test('links to other sites are https and cannot reach back into the page', () =>
 test('the licence is MIT and names the project, not a person', () => {
   const licence = read('LICENSE.txt');
   assert.match(licence, /^MIT License\n/);
-  assert.match(licence, /Copyright \(c\) \d{4} MERS Tracker contributors\n/);
+  assert.match(licence, /Copyright \(c\) \d{4} Coronavirus Tracker contributors\n/);
   assert.match(licence, /THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND/);
   assert.equal(JSON.parse(read('package.json')).license, 'MIT');
   for (const needed of ['creativecommons.org/licenses/by/4.0', 'data.who.int/redirect-pages/footer/learn-more/terms-and-conditions', 'ecdc.europa.eu/en/copyright', 'OFL.txt']) {
@@ -80,7 +90,9 @@ test('the assembled site contains every local file the page links to', async () 
     assert.ok(local.includes('assets/fonts/OFL.txt'));
     for (const target of local) assert.ok(existsSync(join(out, target)), `${target} is linked but not published`);
     assert.match(readFileSync(join(out, 'LICENSE.txt'), 'utf8'), /^MIT License/);
-    assert.match(readFileSync(join(out, 'data/mers.json'), 'utf8'), /"notice": "Unofficial copy/);
+    for (const file of ['data/covid.json', 'data/mers.json']) {
+      assert.match(readFileSync(join(out, file), 'utf8'), /"notice": "Unofficial copy made automatically by Coronavirus Tracker/, file);
+    }
   } finally {
     await rm(out, { recursive: true, force: true });
   }

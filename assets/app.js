@@ -1,4 +1,4 @@
-// MERS Tracker: reads data/mers.json and draws the page.
+// Coronavirus Tracker: reads data/covid.json and data/mers.json and draws the page.
 // No dependencies. Every value that comes from a data file is inserted as text,
 // never as markup.
 
@@ -6,9 +6,21 @@ import { messages, LANGUAGES, DEFAULT_LANGUAGE } from './i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DAY = 86_400_000;
+const WEEK = 7 * DAY;
 const LOCALES = { en: 'en-GB', it: 'it-IT' };
 const RISK_LEVELS = ['very low', 'low', 'moderate', 'high', 'very high'];
 const STALE_AFTER = 48 * 3_600_000;
+
+const VIRUSES = ['covid', 'mers'];
+const DATA_FILES = { covid: 'data/covid.json', mers: 'data/mers.json' };
+const FACT_SHEETS = {
+  covid: 'https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)',
+  mers: 'https://www.who.int/news-room/fact-sheets/detail/middle-east-respiratory-syndrome-coronavirus-(MERS-CoV)',
+};
+/** Weeks shaded as "recent" on the chart: 28 days for COVID-19, 90 days for MERS. */
+const RECENT_WEEKS = { covid: 4, mers: 13 };
+/** Rows shown before "Show all" in a long country table. */
+const ROW_LIMIT = 20;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -46,18 +58,25 @@ const external = (url, label, attrs = {}) =>
     : h('span', {}, label);
 
 // ---------------------------------------------------------------------------
-// Language
+// State and language
 // ---------------------------------------------------------------------------
 
 const state = {
   lang: DEFAULT_LANGUAGE,
-  data: null,
+  virus: 'covid',
+  sets: { covid: null, mers: null },
   world: null,
   config: null,
-  sort: { key: 'cases', dir: 'desc' },
+  sort: { covid: { key: 'cases28', dir: 'desc' }, mers: { key: 'cases', dir: 'desc' } },
+  range: { covid: 'year', mers: 'all' },
+  measure: 'cases',
   query: '',
   recentOnly: false,
+  showAll: false,
 };
+
+/** The data of the virus being shown. */
+const current = () => state.sets[state.virus];
 
 let fmt = {};
 
@@ -83,6 +102,9 @@ function tn(key, n, vars = {}) {
   return t(`${key}_${rule}`, { n: fmt.number.format(n), ...vars });
 }
 
+/** Text that differs between the two viruses. */
+const tv = (key, vars) => t(`${state.virus}.${key}`, vars);
+
 function setLanguage(lang, { remember = false } = {}) {
   state.lang = lang;
   const locale = LOCALES[lang];
@@ -96,7 +118,11 @@ function setLanguage(lang, { remember = false } = {}) {
   fmt = {
     // Group thousands even in four-digit numbers (Italian would otherwise print 2649).
     number: new Intl.NumberFormat(locale, { useGrouping: 'always' }),
+    // "780 million" for the big totals, "20M" for chart ticks.
+    compact: new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 }),
+    tick: new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay: 'short', maximumSignificantDigits: 3 }),
     percent: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
+    change: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }),
     plural: new Intl.PluralRules(locale),
     list: new Intl.ListFormat(locale, { type: 'conjunction' }),
     collator: new Intl.Collator(locale),
@@ -106,6 +132,7 @@ function setLanguage(lang, { remember = false } = {}) {
       hour: '2-digit', minute: '2-digit', timeZoneName: 'short', ...utc,
     }),
     year: new Intl.DateTimeFormat(locale, { year: 'numeric', ...utc }),
+    month: new Intl.DateTimeFormat(locale, { month: 'short', ...utc }),
     regions,
   };
 
@@ -124,17 +151,25 @@ function setLanguage(lang, { remember = false } = {}) {
     } catch {
       /* storage unavailable */
     }
-    const url = new URL(location.href);
-    if (lang === DEFAULT_LANGUAGE) url.searchParams.delete('lang');
-    else url.searchParams.set('lang', lang);
-    history.replaceState(null, '', url);
+    writeAddress();
   }
+}
+
+/** Keeps the language and the virus in the address, so a link opens the same view. */
+function writeAddress() {
+  const url = new URL(location.href);
+  if (state.lang === DEFAULT_LANGUAGE) url.searchParams.delete('lang');
+  else url.searchParams.set('lang', state.lang);
+  if (state.virus === VIRUSES[0]) url.searchParams.delete('virus');
+  else url.searchParams.set('virus', state.virus);
+  history.replaceState(null, '', url);
 }
 
 // Dates use non-breaking spaces so a year never wraps onto a line of its own.
 const date = (iso) =>
   fmt.date.format(new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso)).replace(/ /g, '\u00a0');
 const number = (n) => fmt.number.format(n);
+const DASH = '—';
 
 function countryName(country) {
   if (country?.iso2 && fmt.regions) {
@@ -149,17 +184,55 @@ function countryName(country) {
 }
 
 // ---------------------------------------------------------------------------
+// Virus tabs
+// ---------------------------------------------------------------------------
+
+function renderTabs() {
+  for (const virus of VIRUSES) {
+    const tab = $(`#tab-${virus}`);
+    const set = state.sets[virus];
+    const selected = virus === state.virus;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    tab.disabled = !set;
+    $('.tab__name', tab).textContent = t(`${virus}.name`);
+    $('.tab__value', tab).textContent = set
+      ? number(virus === 'covid' ? set.global.cases28 : set.global.casesLast90Days)
+      : DASH;
+    $('.tab__unit', tab).textContent = !set
+      ? t('tab.unavailable')
+      : virus === 'covid'
+        ? t('covid.tab.unit', { date: date(set.latestWeek) })
+        : t('mers.tab.unit');
+  }
+  $('#detail').setAttribute('aria-labelledby', `tab-${state.virus}`);
+}
+
+function selectVirus(virus, { focus = false } = {}) {
+  if (!state.sets[virus] || virus === state.virus) return;
+  state.virus = virus;
+  state.query = '';
+  state.recentOnly = false;
+  state.showAll = false;
+  state.measure = 'cases';
+  $('#country-search').value = '';
+  $('#country-recent').checked = false;
+  writeAddress();
+  renderAll();
+  if (focus) $(`#tab-${virus}`).focus();
+}
+
+// ---------------------------------------------------------------------------
 // Status line and notices
 // ---------------------------------------------------------------------------
 
 function renderStatus() {
-  const { data } = state;
-  const status = $('#status');
+  const data = current();
   const parts = [t('status.checked', { checked: fmt.dateTime.format(new Date(data.checkedAt)) })];
   if (data.sources?.cases?.updated) {
     parts.push(t('status.updated', { updated: date(data.sources.cases.updated) }));
   }
-  status.textContent = parts.join(' ');
+  $('#status').textContent = parts.join(' ');
 
   const notices = $('#notices');
   notices.replaceChildren();
@@ -173,6 +246,7 @@ function renderStatus() {
   if (mismatch) {
     add(t('notice.sum', { countries: number(mismatch.countries), global: number(mismatch.global) }));
   }
+  if (warnings.some((w) => w.code === 'covid-data-old')) add(t('covid.notice.old', { week: date(data.latestWeek) }));
   const partial = ['bulletins-unavailable', 'ecdc-unavailable', 'deaths-not-found', 'who-risk-not-found'];
   if (warnings.some((w) => partial.includes(w.code))) add(t('notice.partial'));
 }
@@ -181,12 +255,34 @@ function renderStatus() {
 // Headline
 // ---------------------------------------------------------------------------
 
-function renderHeadline() {
-  const { data } = state;
-  const n = data.global.casesLast90Days;
-  $('#headline').textContent = n > 0 ? tn('headline', n) : t('headline.none');
+const countryByCode = (m49) => current().countries.find((c) => c.m49 === m49) ?? { m49, name: m49 };
 
+function renderHeadline() {
+  const data = current();
+  const g = data.global;
+  const headline = $('#headline');
   const sub = $('#subline');
+  const note = $('#lead-note');
+
+  if (state.virus === 'covid') {
+    const to = date(data.latestWeek);
+    headline.textContent = g.cases28 > 0 ? tn('covid.headline', g.cases28, { date: to }) : t('covid.headline.none', { date: to });
+    const parts = [];
+    if (g.casesPrev28 > 0) {
+      const change = (g.cases28 - g.casesPrev28) / g.casesPrev28;
+      const key = change >= 0.005 ? 'covid.change.up' : change <= -0.005 ? 'covid.change.down' : 'covid.change.same';
+      parts.push(t(key, { percent: fmt.change.format(Math.abs(change)), previous: number(g.casesPrev28) }));
+    }
+    parts.push(t('covid.reporting', { reporting: number(g.reporting28), places: number(g.places) }));
+    sub.textContent = parts.join(' ');
+    note.textContent = t('covid.caveat');
+    note.hidden = false;
+    return;
+  }
+
+  note.hidden = true;
+  const n = g.casesLast90Days;
+  headline.textContent = n > 0 ? tn('mers.headline', n) : t('mers.headline.none');
   const latest = (data.recent ?? []).filter((r) => r.week === data.recent[0]?.week);
   if (!latest.length) {
     sub.textContent = '';
@@ -194,13 +290,8 @@ function renderHeadline() {
   }
   const names = latest.map((r) => countryName(countryByCode(r.m49)));
   const added = latest.reduce((sum, r) => sum + r.added, 0);
-  sub.textContent = tn('subline.latest', added, {
-    country: fmt.list.format(names),
-    week: date(latest[0].week),
-  });
+  sub.textContent = tn('mers.subline', added, { country: fmt.list.format(names), week: date(latest[0].week) });
 }
-
-const countryByCode = (m49) => state.data.countries.find((c) => c.m49 === m49) ?? { m49, name: m49 };
 
 // ---------------------------------------------------------------------------
 // Weekly curve
@@ -208,23 +299,52 @@ const countryByCode = (m49) => state.data.countries.find((c) => c.m49 === m49) ?
 
 const curve = { width: 0, index: null };
 
-function weeklyValues() {
-  const { global } = state.data;
-  const first = Date.parse(`${global.firstCaseWeek}T00:00:00Z`);
-  const last = Date.parse(`${state.data.latestWeek}T00:00:00Z`);
-  const count = Math.round((last - first) / (7 * DAY)) + 1;
-  const values = new Array(count).fill(0);
-  for (const [week, cases] of global.weekly) {
-    const i = Math.round((Date.parse(`${week}T00:00:00Z`) - first) / (7 * DAY));
-    if (i >= 0 && i < count) values[i] = cases;
+/** Weekly values without gaps, from the first week to the latest. */
+function weeklySeries() {
+  const data = current();
+  if (state.virus === 'covid') {
+    const { from, cases, deaths } = data.global.weekly;
+    return { first: Date.parse(`${from}T00:00:00Z`), count: cases.length, cases, deaths };
   }
-  const weekAt = (i) => new Date(first + i * 7 * DAY).toISOString().slice(0, 10);
-  return { values, first, count, weekAt };
+  const first = Date.parse(`${data.global.firstCaseWeek}T00:00:00Z`);
+  const last = Date.parse(`${data.latestWeek}T00:00:00Z`);
+  const count = Math.round((last - first) / WEEK) + 1;
+  const cases = new Array(count).fill(0);
+  for (const [week, n] of data.global.weekly) {
+    const i = Math.round((Date.parse(`${week}T00:00:00Z`) - first) / WEEK);
+    if (i >= 0 && i < count) cases[i] = n;
+  }
+  return { first, count, cases, deaths: null };
+}
+
+/** A round step that puts two to four gridlines under the highest value. */
+function gridStep(peak) {
+  const power = 10 ** Math.floor(Math.log10(Math.max(peak, 4) / 4));
+  return [1, 2, 5, 10].map((m) => Math.max(1, m * power)).find((v) => peak / v < 5) ?? power * 10;
 }
 
 function renderCurve() {
   const host = $('#curve');
-  const { global } = state.data;
+  const data = current();
+  const { virus } = state;
+  const measure = virus === 'covid' ? state.measure : 'cases';
+  const range = state.range[virus];
+
+  // Controls.
+  $('#curve-caption').textContent = tv(`curve.caption.${measure}`);
+  $('#curve-measure').hidden = virus !== 'covid';
+  $('#curve-range-all').textContent = tv('curve.range.all');
+  for (const button of $$('[data-measure]')) button.setAttribute('aria-pressed', String(button.dataset.measure === measure));
+  for (const button of $$('[data-range]')) button.setAttribute('aria-pressed', String(button.dataset.range === range));
+
+  const full = weeklySeries();
+  const start = range === 'year' ? Math.max(0, full.count - 53) : 0;
+  const values = full[measure].slice(start).map((v) => Math.max(0, v));
+  const other = virus === 'covid' ? full[measure === 'cases' ? 'deaths' : 'cases'].slice(start) : null;
+  const count = values.length;
+  const first = full.first + start * WEEK;
+  const weekAt = (i) => new Date(first + i * WEEK).toISOString().slice(0, 10);
+
   const width = Math.max(280, Math.floor(host.clientWidth));
   curve.width = width;
   const compact = width < 640;
@@ -234,9 +354,10 @@ function renderCurve() {
   const plotH = height - margin.top - margin.bottom;
   const base = margin.top + plotH;
 
-  const { values, first, count, weekAt } = weeklyValues();
-  const peak = Math.max(1, global.peakWeek.cases);
-  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].find((v) => peak / v <= 3) ?? 1000;
+  let peakIndex = 0;
+  for (let i = 1; i < count; i++) if (values[i] > values[peakIndex]) peakIndex = i;
+  const peak = Math.max(1, values[peakIndex]);
+  const step = gridStep(peak);
   const top = Math.max(peak, step) * 1.06;
   const x = (i) => margin.left + (i * plotW) / count;
   const y = (v) => base - (v / top) * plotH;
@@ -246,11 +367,11 @@ function renderCurve() {
   // Recessive grid: hairlines with their values at the left.
   for (let v = step; v <= peak; v += step) {
     svg.append(s('line', { class: 'grid', x1: margin.left, x2: width - margin.right, y1: y(v), y2: y(v) }));
-    svg.append(s('text', { class: 'tick', x: margin.left + 2, y: y(v) - 4 }, number(v)));
+    svg.append(s('text', { class: 'tick', x: margin.left + 2, y: y(v) - 4 }, v >= 10_000 ? fmt.tick.format(v) : number(v)));
   }
 
-  // Last 90 days: the 13 most recent weeks.
-  const recentFrom = Math.max(0, count - 13);
+  // The recent period the headline talks about.
+  const recentFrom = Math.max(0, count - RECENT_WEEKS[virus]);
   svg.append(s('rect', {
     class: 'recent-band', x: x(recentFrom), y: margin.top,
     width: Math.max(3, x(count) - x(recentFrom)), height: plotH,
@@ -258,42 +379,62 @@ function renderCurve() {
 
   // The series: one filled step outline, a column per week.
   let d = `M${x(0)},${base}`;
-  for (let i = 0; i < count; i++) {
-    const yy = y(values[i]).toFixed(1);
-    d += `V${yy}H${x(i + 1).toFixed(1)}`;
-  }
+  for (let i = 0; i < count; i++) d += `V${y(values[i]).toFixed(1)}H${x(i + 1).toFixed(1)}`;
   d += `V${base}Z`;
   svg.append(s('path', { class: 'series', d }));
   svg.append(s('line', { class: 'axis', x1: margin.left, x2: width - margin.right, y1: base, y2: base }));
 
-  // Year ticks.
-  const firstYear = new Date(first).getUTCFullYear() + 1;
-  const lastYear = Number(state.data.latestWeek.slice(0, 4));
-  const pxPerYear = (plotW / count) * 52.18;
-  const every = pxPerYear >= 44 ? 1 : pxPerYear >= 22 ? 2 : pxPerYear >= 15 ? 3 : 5;
-  for (let year = firstYear; year <= lastYear; year++) {
-    const i = (Date.UTC(year, 0, 1) - first) / (7 * DAY);
-    const xx = x(i);
+  // Time ticks: months on a one-year view, years on the long view.
+  const startDate = new Date(first);
+  const endTime = first + count * WEEK;
+  const tickAt = (time, label) => {
+    const xx = x((time - first) / WEEK);
     svg.append(s('line', { class: 'axis', x1: xx, x2: xx, y1: base, y2: base + 4 }));
-    if ((year - firstYear) % every === 0 && xx + 30 < width) {
-      svg.append(s('text', { class: 'tick', x: xx + 3, y: base + 16 }, String(year)));
+    if (label && xx + 30 < width) svg.append(s('text', { class: 'tick', x: xx + 3, y: base + 16 }, label));
+  };
+  if (count <= 60) {
+    const pxPerMonth = (plotW / count) * 4.35;
+    const every = pxPerMonth >= 40 ? 1 : pxPerMonth >= 20 ? 2 : 3;
+    let n = 0;
+    for (let m = startDate.getUTCMonth() + 1, yr = startDate.getUTCFullYear(); ; m++, n++) {
+      const time = Date.UTC(yr, m, 1);
+      if (time >= endTime) break;
+      const when = new Date(time);
+      const label = when.getUTCMonth() === 0 ? fmt.year.format(when) : fmt.month.format(when);
+      tickAt(time, n % every === 0 || when.getUTCMonth() === 0 ? label : null);
+    }
+  } else {
+    const firstYear = startDate.getUTCFullYear() + 1;
+    const lastYear = new Date(endTime - DAY).getUTCFullYear();
+    const pxPerYear = (plotW / count) * 52.18;
+    const every = pxPerYear >= 44 ? 1 : pxPerYear >= 22 ? 2 : pxPerYear >= 15 ? 3 : 5;
+    for (let year = firstYear; year <= lastYear; year++) {
+      tickAt(Date.UTC(year, 0, 1), (year - firstYear) % every === 0 ? String(year) : null);
     }
   }
 
-  // Direct labels on wide screens; the same two facts are listed under the chart on narrow ones.
-  const peakIndex = values.indexOf(global.peakWeek.cases);
-  const peakText = t('curve.peak', { n: number(global.peakWeek.cases), week: date(global.peakWeek.week) });
-  const recentText = tn('curve.recent', global.casesLast90Days);
+  // Two facts, labelled on the chart where there is room and listed under it otherwise.
+  const peakText = t(`curve.peak.${measure}`, { n: number(values[peakIndex]), week: date(weekAt(peakIndex)) });
+  const recentTotal = values.slice(recentFrom).reduce((sum, v) => sum + v, 0);
+  const recentText = virus === 'covid'
+    ? tn(`covid.curve.recent.${measure}`, recentTotal, { date: date(data.latestWeek) })
+    : tn('mers.curve.recent.cases', recentTotal);
+  const peakX = x(peakIndex + 0.5);
+  const peakOnRight = peakX > width * 0.5;
+  const direct = !compact && !peakOnRight;
   if (!compact) {
-    const px = x(peakIndex + 0.5);
-    svg.append(s('line', { class: 'leader', x1: px, x2: px, y1: y(values[peakIndex]) - 2, y2: margin.top - 12 }));
-    svg.append(s('text', { class: 'label', x: px + 6, y: margin.top - 14 }, peakText));
-    svg.append(s('text', { class: 'label', x: width - margin.right, y: margin.top - 14, 'text-anchor': 'end' }, recentText));
+    svg.append(s('line', { class: 'leader', x1: peakX, x2: peakX, y1: y(values[peakIndex]) - 2, y2: margin.top - 12 }));
+    svg.append(s('text', {
+      class: 'label', x: peakOnRight ? peakX - 6 : peakX + 6, y: margin.top - 14, 'text-anchor': peakOnRight ? 'end' : 'start',
+    }, peakText));
+    if (direct) {
+      svg.append(s('text', { class: 'label', x: width - margin.right, y: margin.top - 14, 'text-anchor': 'end' }, recentText));
+    }
   }
   const key = $('#curve-key');
-  key.hidden = !compact;
+  key.hidden = direct;
   key.replaceChildren(
-    h('li', {}, h('span', { class: 'key key--series' }), peakText),
+    ...(compact ? [h('li', {}, h('span', { class: 'key key--series' }), peakText)] : []),
     h('li', {}, h('span', { class: 'key key--recent' }), recentText),
   );
 
@@ -309,7 +450,8 @@ function renderCurve() {
     cross.setAttribute('x2', xx);
     cross.setAttribute('visibility', 'visible');
     tip.replaceChildren(
-      h('strong', {}, tn('curve.cases', values[index])),
+      h('strong', {}, tn(`count.${measure}`, values[index])),
+      other ? h('span', {}, tn(`count.${measure === 'cases' ? 'deaths' : 'cases'}`, other[index])) : null,
       h('span', {}, t('curve.week', { week: date(weekAt(index)) })),
     );
     tip.hidden = false;
@@ -327,10 +469,11 @@ function renderCurve() {
 
   host.replaceChildren(svg);
   host.setAttribute('aria-label', t('curve.label', {
-    from: fmt.year.format(new Date(first)),
-    to: fmt.year.format(new Date(`${state.data.latestWeek}T00:00:00Z`)),
-    peakWeek: date(global.peakWeek.week),
-    peak: number(global.peakWeek.cases),
+    what: tv(`curve.what.${measure}`),
+    from: date(weekAt(0)),
+    to: date(weekAt(count - 1)),
+    peakWeek: date(weekAt(peakIndex)),
+    peak: tn(`count.${measure}`, values[peakIndex]),
   }));
   host.onpointermove = (event) => {
     const rect = host.getBoundingClientRect();
@@ -348,13 +491,21 @@ function renderCurve() {
     event.preventDefault();
   };
 
-  // Table view of the same series, by year.
-  const body = $('#years-body');
-  body.replaceChildren(
-    ...Object.entries(global.byYear).map(([year, cases]) =>
+  // Table view of the whole series, by year.
+  const withDeaths = virus === 'covid';
+  $('#years-head').replaceChildren(
+    h('tr', {},
+      h('th', { scope: 'col' }, t('curve.year')),
+      h('th', { scope: 'col', class: 'num' }, t('curve.cases')),
+      withDeaths ? h('th', { scope: 'col', class: 'num' }, t('curve.deaths')) : null,
+    ),
+  );
+  $('#years-body').replaceChildren(
+    ...Object.entries(data.global.byYear).map(([year, entry]) =>
       h('tr', {},
-        h('th', { scope: 'row' }, Number(year) === state.data.year ? t('curve.sofar', { year }) : year),
-        h('td', {}, number(cases)),
+        h('th', { scope: 'row' }, Number(year) === data.year ? t('curve.sofar', { year }) : year),
+        h('td', {}, number(withDeaths ? entry.cases : entry)),
+        withDeaths ? h('td', {}, number(entry.deaths)) : null,
       ),
     ),
   );
@@ -364,44 +515,61 @@ function renderCurve() {
 // Key figures
 // ---------------------------------------------------------------------------
 
-function renderFigures() {
-  const { data } = state;
+function figures() {
+  const data = current();
   const g = data.global;
-  const year = data.year;
 
-  $('#fig-year-label').textContent = t('figures.year', { year });
-  $('#fig-year').textContent = number(g.casesThisYear);
-  $('#fig-year-note').textContent = t('figures.year.note', {
-    n: number(g.byYear[year - 1] ?? 0),
-    previous: year - 1,
-  });
-
-  $('#fig-total').textContent = number(g.cases);
-  $('#fig-total-note').textContent = t('figures.total.note', { week: date(g.firstCaseWeek) });
-
-  const deathsNote = $('#fig-deaths-note');
-  if (g.deaths) {
-    $('#fig-deaths').textContent = number(g.deaths.value);
-    deathsNote.replaceChildren(
-      t('figures.deaths.note', {
-        share: fmt.percent.format(g.deaths.value / g.deaths.reportedCases),
-        date: date(g.deaths.asOf),
-      }),
-      ' ',
-      external(g.deaths.source?.url, t('figures.deaths.source')),
-    );
-  } else {
-    $('#fig-deaths').textContent = t('figures.deaths.none');
-    deathsNote.textContent = '';
+  if (state.virus === 'covid') {
+    const to = date(data.latestWeek);
+    return [
+      { label: t('covid.fig.cases28', { date: to }), value: number(g.cases28), note: [t('covid.fig.prev', { n: number(g.casesPrev28) })] },
+      { label: t('covid.fig.deaths28', { date: to }), value: number(g.deaths28), note: [t('covid.fig.prev', { n: number(g.deathsPrev28) })] },
+      { label: t('covid.fig.cases'), value: fmt.compact.format(g.cases), note: [t('covid.fig.exact', { n: number(g.cases) })] },
+      { label: t('covid.fig.deaths'), value: fmt.compact.format(g.deaths), note: [t('covid.fig.exact', { n: number(g.deaths) })] },
+    ];
   }
 
+  const year = data.year;
   const recent = data.countries.filter((c) => c.casesLast12Months > 0).length;
-  $('#fig-countries').textContent = number(g.countries);
-  $('#fig-countries-note').textContent = tn('figures.countries.note', recent);
+  return [
+    {
+      label: t('mers.fig.year', { year }),
+      value: number(g.casesThisYear),
+      note: [t('mers.fig.year.note', { n: number(g.byYear[year - 1] ?? 0), previous: year - 1 })],
+    },
+    { label: t('mers.fig.total'), value: number(g.cases), note: [t('mers.fig.total.note', { week: date(g.firstCaseWeek) })] },
+    g.deaths
+      ? {
+          label: t('mers.fig.deaths'),
+          value: number(g.deaths.value),
+          note: [
+            t('mers.fig.deaths.note', {
+              share: fmt.percent.format(g.deaths.value / g.deaths.reportedCases),
+              date: date(g.deaths.asOf),
+            }),
+            ' ',
+            external(g.deaths.source?.url, t('mers.fig.deaths.source')),
+          ],
+        }
+      : { label: t('mers.fig.deaths'), value: t('mers.fig.deaths.none'), note: [] },
+    { label: t('mers.fig.countries'), value: number(g.countries), note: [tn('mers.fig.countries.note', recent)] },
+  ];
+}
+
+function renderFigures() {
+  $('#figures').replaceChildren(
+    ...figures().map((figure) =>
+      h('div', {},
+        h('dt', {}, figure.label),
+        h('dd', {}, figure.value),
+        h('dd', { class: 'figures__note' }, ...figure.note),
+      ),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
-// Risk
+// Risk, recent cases and bulletins (MERS)
 // ---------------------------------------------------------------------------
 
 function renderRiskItem(prefix, risk, noteParts) {
@@ -423,7 +591,10 @@ function renderRiskItem(prefix, risk, noteParts) {
 }
 
 function renderRisk() {
-  const { risk } = state.data;
+  const section = $('#risk-section');
+  section.hidden = state.virus !== 'mers';
+  if (section.hidden) return;
+  const { risk } = current();
   renderRiskItem('risk-who', risk?.who, (r) => [
     t('risk.who.note', { date: date(r.source.published) }),
     r.assessedOn ? ` ${t('risk.who.assessed', { date: date(r.assessedOn) })}` : '',
@@ -437,12 +608,12 @@ function renderRisk() {
   ]);
 }
 
-// ---------------------------------------------------------------------------
-// Recent cases and bulletins
-// ---------------------------------------------------------------------------
-
 function renderRecent() {
-  const rows = (state.data.recent ?? []).slice(0, 8);
+  const section = $('#recent-section');
+  section.hidden = state.virus !== 'mers';
+  if (section.hidden) return;
+  const data = current();
+  const rows = (data.recent ?? []).slice(0, 8);
   $('#recent-body').replaceChildren(
     ...rows.map((r) =>
       h('tr', {},
@@ -454,9 +625,8 @@ function renderRecent() {
     ),
   );
 
-  const list = $('#bulletins');
-  const items = state.data.bulletins ?? [];
-  list.replaceChildren(
+  const items = data.bulletins ?? [];
+  $('#bulletins').replaceChildren(
     ...(items.length
       ? items.map((b) =>
           h('li', {},
@@ -472,21 +642,37 @@ function renderRecent() {
 // Map
 // ---------------------------------------------------------------------------
 
-const bin = (cases) => (cases >= 1000 ? 5 : cases >= 100 ? 4 : cases >= 10 ? 3 : cases >= 2 ? 2 : cases >= 1 ? 1 : 0);
+/** Colour steps: cases in the latest 28 days for COVID-19, cases since 2012 for MERS. */
+const BINS = {
+  covid: ({ cases28: n }) => (n >= 100_000 ? 5 : n >= 10_000 ? 4 : n >= 1000 ? 3 : n >= 100 ? 2 : n >= 1 ? 1 : 0),
+  mers: ({ cases: n }) => (n >= 1000 ? 5 : n >= 100 ? 4 : n >= 10 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0),
+};
 const SMALL_AREA = 60; // px² at map scale; below this a filled outline is too small to see
 const PENINSULA = ['682', '784', '634', '048', '414', '512', '887', '400', '422'];
+
+function mapTipLines(country) {
+  if (state.virus === 'covid') {
+    return [
+      h('span', {}, countryName(country)),
+      h('strong', {}, country.cases28 === null ? t('covid.map.tip.none') : tn('count.cases', country.cases28)),
+      country.deaths28 === null ? null : h('span', {}, tn('count.deaths', country.deaths28)),
+      h('span', {}, t('covid.map.tip.total', { n: number(country.cases) })),
+    ];
+  }
+  return [
+    h('span', {}, countryName(country)),
+    h('strong', {}, tn('mers.map.tip.total', country.cases)),
+    h('span', {}, t('mers.map.tip.year', { n: number(country.casesThisYear), year: current().year })),
+    h('span', {}, t('mers.map.tip.latest', { week: date(country.latestCaseWeek) })),
+  ];
+}
 
 function mapTip(tip, frame, country, event) {
   if (!country) {
     tip.hidden = true;
     return;
   }
-  tip.replaceChildren(
-    h('span', {}, countryName(country)),
-    h('strong', {}, tn('map.tip.total', country.cases)),
-    h('span', {}, t('map.tip.year', { n: number(country.casesThisYear), year: state.data.year })),
-    h('span', {}, t('map.tip.latest', { week: date(country.latestCaseWeek) })),
-  );
+  tip.replaceChildren(...mapTipLines(country));
   tip.hidden = false;
   const box = frame.getBoundingClientRect();
   const px = event.clientX - box.left;
@@ -496,7 +682,10 @@ function mapTip(tip, frame, country, event) {
 }
 
 function drawMap(host, viewBox, tip, frame) {
-  const { world, data } = state;
+  const { world, virus } = state;
+  const data = current();
+  const bin = BINS[virus];
+  const ringed = (country) => virus === 'mers' && country.casesLast12Months > 0;
   const byCode = new Map(data.countries.map((c) => [c.m49, c]));
   const [vx, vy, vw, vh] = viewBox;
   const svg = s('svg', { viewBox: viewBox.join(' '), 'aria-hidden': 'true', focusable: 'false' });
@@ -511,7 +700,7 @@ function drawMap(host, viewBox, tip, frame) {
 
   for (const [id, d] of world.shapes) {
     const country = byCode.get(id);
-    const node = s('path', { d, class: `land b${country ? bin(country.cases) : 0}` });
+    const node = s('path', { d, class: `land b${country ? bin(country) : 0}${country ? ' has-data' : ''}` });
     if (country) listen(node, country);
     land.append(node);
   }
@@ -522,18 +711,20 @@ function drawMap(host, viewBox, tip, frame) {
     const px = (n) => n / scale;
     marks.replaceChildren();
     for (const country of data.countries) {
+      const step = bin(country);
+      if (step === 0 && !ringed(country)) continue;
       const point = world.points[country.m49];
       if (!point || !inView(point)) continue;
       const [x, y, area] = point;
       const small = area * scale * scale < SMALL_AREA;
-      if (small) {
-        marks.append(s('circle', { class: `dot b${bin(country.cases)}`, cx: x, cy: y, r: px(4.5), 'stroke-width': px(2) }));
+      if (small && step > 0) {
+        marks.append(s('circle', { class: `dot b${step}`, cx: x, cy: y, r: px(4.5), 'stroke-width': px(2) }));
       }
-      if (country.casesLast12Months > 0) {
+      if (ringed(country)) {
         marks.append(s('circle', { class: 'ring-gap', cx: x, cy: y, r: px(9), 'stroke-width': px(5) }));
         marks.append(s('circle', { class: 'ring', cx: x, cy: y, r: px(9), 'stroke-width': px(2.5) }));
       }
-      if (small || country.casesLast12Months > 0) {
+      if (small || ringed(country)) {
         const hit = s('circle', { class: 'hit', cx: x, cy: y, r: px(13) });
         listen(hit, country);
         marks.append(hit);
@@ -549,32 +740,46 @@ function drawMap(host, viewBox, tip, frame) {
 let redrawMarks = [];
 
 function renderMap() {
-  const { world } = state;
+  const { world, virus } = state;
   const section = $('#map-section');
   if (!world) {
     section.hidden = true;
     return;
   }
   section.hidden = false;
+  const data = current();
   const frame = $('#map-frame');
   const tip = $('#map-tip');
+  const to = date(data.latestWeek);
 
-  const points = PENINSULA.map((code) => world.points[code]).filter(Boolean);
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  const pad = 13;
-  const inset = [
-    Math.min(...xs) - pad,
-    Math.min(...ys) - pad,
-    Math.max(...xs) - Math.min(...xs) + pad * 2,
-    Math.max(...ys) - Math.min(...ys) + pad * 2,
-  ].map((n) => Math.round(n * 10) / 10);
+  $('#map-heading').textContent = tv('map.heading');
+  $('#map-legend-title').textContent = tv('map.legend', { date: to });
+  $('#map-legend').replaceChildren(
+    ...[5, 4, 3, 2, 1, 0].map((step) => h('li', {}, h('span', { class: `swatch b${step}` }), h('span', {}, tv(`map.bin.${step}`)))),
+    ...(virus === 'mers' ? [h('li', {}, h('span', { class: 'swatch swatch--ring' }), h('span', {}, t('mers.map.recent')))] : []),
+  );
+  $('#map-note').textContent = tv('map.note');
 
-  redrawMarks = [
-    drawMap($('#map-world'), [0, 0, world.width, world.height], tip, frame),
-    drawMap($('#map-inset'), inset, tip, frame),
-  ];
-  $('#map-world').setAttribute('aria-label', t('map.label'));
+  // The Arabian Peninsula is enlarged for MERS, where most cases are.
+  const inset = $('#map-inset-figure');
+  inset.hidden = virus !== 'mers';
+  frame.classList.toggle('map--single', inset.hidden);
+
+  redrawMarks = [drawMap($('#map-world'), [0, 0, world.width, world.height], tip, frame)];
+  if (!inset.hidden) {
+    const points = PENINSULA.map((code) => world.points[code]).filter(Boolean);
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const pad = 13;
+    const box = [
+      Math.min(...xs) - pad,
+      Math.min(...ys) - pad,
+      Math.max(...xs) - Math.min(...xs) + pad * 2,
+      Math.max(...ys) - Math.min(...ys) + pad * 2,
+    ].map((n) => Math.round(n * 10) / 10);
+    redrawMarks.push(drawMap($('#map-inset'), box, tip, frame));
+  }
+  $('#map-world').setAttribute('aria-label', tv('map.label', { date: to }));
 }
 
 // ---------------------------------------------------------------------------
@@ -583,101 +788,160 @@ function renderMap() {
 
 const fold = (text) => String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-const COLUMNS = [
-  { key: 'name', label: () => t('table.country'), first: 'asc' },
-  { key: 'region', label: () => t('table.region'), first: 'asc', class: 'wide-only' },
-  { key: 'cases', label: () => t('table.total'), first: 'desc', class: 'num' },
-  { key: 'casesThisYear', label: () => t('table.year', { year: state.data.year }), first: 'desc', class: 'num' },
-  { key: 'latestCaseWeek', label: () => t('table.latest'), first: 'desc' },
-  { key: 'firstCaseWeek', label: () => t('table.first'), first: 'asc', class: 'wide-only' },
-];
+const COLUMNS = {
+  covid: [
+    { key: 'name', type: 'name', label: () => t('table.country'), first: 'asc' },
+    { key: 'region', type: 'text', label: () => t('table.region'), first: 'asc', class: 'wide-only' },
+    { key: 'cases28', type: 'count', label: () => t('covid.table.cases28'), first: 'desc' },
+    { key: 'deaths28', type: 'count', label: () => t('covid.table.deaths28'), first: 'desc' },
+    { key: 'cases', type: 'count', label: () => t('covid.table.cases'), first: 'desc' },
+    { key: 'deaths', type: 'count', label: () => t('covid.table.deaths'), first: 'desc', class: 'wide-only' },
+    { key: 'lastReport', type: 'date', label: () => t('covid.table.lastReport'), first: 'desc', class: 'wide-only' },
+  ],
+  mers: [
+    { key: 'name', type: 'name', label: () => t('table.country'), first: 'asc' },
+    { key: 'region', type: 'text', label: () => t('table.region'), first: 'asc', class: 'wide-only' },
+    { key: 'cases', type: 'count', label: () => t('mers.table.total'), first: 'desc' },
+    { key: 'casesThisYear', type: 'count', label: () => t('mers.table.year', { year: current().year }), first: 'desc' },
+    { key: 'latestCaseWeek', type: 'date', label: () => t('mers.table.latest'), first: 'desc' },
+    { key: 'firstCaseWeek', type: 'date', label: () => t('mers.table.first'), first: 'asc', class: 'wide-only' },
+  ],
+};
+
+/** Marks a country as "recent": it reported in the latest 28 days (COVID-19) or had cases in the last 12 months (MERS). */
+const isRecent = (country) => (state.virus === 'covid' ? country.cases28 !== null : country.casesLast12Months > 0);
 
 function renderTable() {
-  const { data, sort } = state;
+  const { virus } = state;
+  const data = current();
+  const sort = state.sort[virus];
+  const columns = COLUMNS[virus];
   const region = (c) => (c.region ? t(`region.${c.region}`) : t('region.none'));
-  const value = {
-    name: countryName,
-    region,
-    cases: (c) => c.cases,
-    casesThisYear: (c) => c.casesThisYear,
-    latestCaseWeek: (c) => c.latestCaseWeek ?? '',
-    firstCaseWeek: (c) => c.firstCaseWeek ?? '',
-  };
+  const read = (c, column) =>
+    column.type === 'name' ? countryName(c) : column.key === 'region' ? region(c) : c[column.key] ?? null;
+  const classes = (column, extra) => [column.type === 'count' ? 'num' : column.type === 'date' ? 'date' : null, column.class, extra].filter(Boolean).join(' ') || null;
+
+  $('#table-heading').textContent = tv('table.heading');
+  $('#country-recent-label').textContent = tv('table.recentOnly');
 
   $('#country-head').replaceChildren(
     h('tr', {},
-      ...COLUMNS.map((column) => {
+      ...columns.map((column) => {
         const active = sort.key === column.key;
         const button = h('button', { type: 'button', 'aria-label': t('table.sort', { column: column.label() }) },
           column.label(),
           h('span', { class: 'sort-mark', 'aria-hidden': 'true' }, active ? (sort.dir === 'asc' ? '▲' : '▼') : ''),
         );
         button.addEventListener('click', () => {
-          state.sort = { key: column.key, dir: active ? (sort.dir === 'asc' ? 'desc' : 'asc') : column.first };
+          state.sort[virus] = { key: column.key, dir: active ? (sort.dir === 'asc' ? 'desc' : 'asc') : column.first };
           renderTable();
         });
         return h('th', {
           scope: 'col',
-          class: column.class ?? null,
+          class: classes(column),
           'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : null,
         }, button);
       }),
     ),
   );
 
+  const sortColumn = columns.find((column) => column.key === sort.key) ?? columns[0];
   const query = fold(state.query.trim());
   const rows = data.countries
-    .filter((c) => !state.recentOnly || c.casesLast12Months > 0)
+    .filter((c) => !state.recentOnly || isRecent(c))
     .filter((c) => !query || [countryName(c), c.name, c.iso3 ?? '', region(c)].some((text) => fold(text).includes(query)))
     .sort((a, b) => {
-      const va = value[sort.key](a);
-      const vb = value[sort.key](b);
-      const order = typeof va === 'number' ? va - vb : fmt.collator.compare(va, vb);
+      const va = read(a, sortColumn);
+      const vb = read(b, sortColumn);
+      // Places with nothing to show sort last, whichever way the column is sorted.
+      const missing = (va === null || va === '') - (vb === null || vb === '');
+      if (missing) return missing;
+      const order = typeof va === 'number' ? va - vb : fmt.collator.compare(String(va ?? ''), String(vb ?? ''));
       return (sort.dir === 'asc' ? order : -order) || b.cases - a.cases || fmt.collator.compare(countryName(a), countryName(b));
     });
 
+  const limited = !state.showAll && !query && rows.length > ROW_LIMIT + 10;
+  const shown = limited ? rows.slice(0, ROW_LIMIT) : rows;
+
   $('#country-body').replaceChildren(
-    ...rows.map((c) =>
+    ...shown.map((c) =>
       h('tr', {},
-        h('th', { scope: 'row' },
-          countryName(c),
-          c.casesLast12Months > 0
-            ? h('span', { class: 'recent-mark recent-mark--after', role: 'img', 'aria-label': t('table.recentMark'), title: t('table.recentMark') })
-            : null,
-        ),
-        h('td', { class: 'wide-only' }, region(c)),
-        h('td', { class: 'num' }, number(c.cases)),
-        h('td', { class: c.casesThisYear ? 'num' : 'num is-zero' }, number(c.casesThisYear)),
-        h('td', { class: 'date' }, c.latestCaseWeek ? date(c.latestCaseWeek) : ''),
-        h('td', { class: 'date wide-only' }, c.firstCaseWeek ? date(c.firstCaseWeek) : ''),
+        ...columns.map((column) => {
+          const value = read(c, column);
+          if (column.type === 'name') {
+            return h('th', { scope: 'row' },
+              value,
+              virus === 'mers' && isRecent(c)
+                ? h('span', { class: 'recent-mark recent-mark--after', role: 'img', 'aria-label': t('mers.table.recentMark'), title: t('mers.table.recentMark') })
+                : null,
+            );
+          }
+          if (column.type === 'count') {
+            return h('td', { class: classes(column, value ? null : 'is-zero') }, value === null ? DASH : number(value));
+          }
+          if (column.type === 'date') return h('td', { class: classes(column, value ? null : 'is-zero') }, value ? date(value) : DASH);
+          return h('td', { class: classes(column) }, value);
+        }),
       ),
     ),
   );
 
   const total = data.countries.length;
   $('#country-count').textContent =
-    rows.length === total ? tn('table.count', total) : t('table.showing', { shown: number(rows.length), total: number(total) });
+    rows.length === total ? tn(`${virus}.table.count`, total) : t('table.showing', { shown: number(rows.length), total: number(total) });
   $('#country-empty').hidden = rows.length > 0;
   $('#country-table').hidden = rows.length === 0;
+
+  const more = $('#country-more');
+  more.hidden = !(limited || (state.showAll && !query && rows.length > ROW_LIMIT + 10));
+  $('#country-toggle').textContent = limited ? t('table.showAll', { n: number(rows.length) }) : t('table.showFewer');
+
+  const note = $('#country-note');
+  if (virus === 'covid') {
+    const { unassigned } = data.global;
+    note.replaceChildren(
+      t('covid.table.note', { date: date(data.latestWeek), weeks: number(data.recentWeeks ?? 26) }),
+      unassigned?.cases > 0
+        ? ` ${t('covid.table.unassigned', { cases: number(unassigned.cases), deaths: number(unassigned.deaths) })}`
+        : '',
+      ' ',
+      t('source.who'),
+    );
+  } else {
+    note.replaceChildren(
+      h('span', { class: 'recent-mark', 'aria-hidden': 'true' }),
+      `${t('mers.table.recentMark')}. ${t('mers.table.note')} ${t('source.who')}`,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Links, donation, footer
+// About, links, donation, footer
 // ---------------------------------------------------------------------------
 
 const localised = (value) => (value && typeof value === 'object' ? value[state.lang] || value[DEFAULT_LANGUAGE] || '' : value || '');
 
+function renderAbout() {
+  $('#about-heading').textContent = tv('about.heading');
+  $('#about-body').replaceChildren(...[1, 2, 3, 4, 5, 6].map((n) => h('p', {}, tv(`about.${n}`))));
+  const more = $('#about-more');
+  more.textContent = tv('about.more');
+  more.href = FACT_SHEETS[state.virus];
+}
+
+/** Links marked for one virus are shown with that virus; the rest are always shown. */
 function renderLinks() {
-  const groups = state.config?.links ?? [];
+  const groups = (state.config?.links ?? [])
+    .map((group) => ({
+      title: localised(group.group),
+      items: (group.items ?? []).filter((item) => safeUrl(item.url) && (!item.for || item.for === state.virus)),
+    }))
+    .filter((group) => group.items.length);
   $('#links').replaceChildren(
     ...groups.map((group) =>
       h('div', { class: 'link-group' },
-        h('h3', {}, localised(group.group)),
-        h('ul', {},
-          ...(group.items ?? [])
-            .filter((item) => safeUrl(item.url))
-            .map((item) => h('li', {}, external(item.url, localised(item.label)))),
-        ),
+        h('h3', {}, group.title),
+        h('ul', {}, ...group.items.map((item) => h('li', {}, external(item.url, localised(item.label))))),
       ),
     ),
   );
@@ -703,12 +967,16 @@ function renderSupport() {
 
 // WHO asks for this exact form of credit, with the year and the day the data
 // was accessed. It stays in English in every language, as a reference does.
-const WHO_DASHBOARD = 'Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard';
+const WHO_DASHBOARDS = {
+  covid: ['WHO Coronavirus (COVID-19) dashboard', 'https://data.who.int/dashboards/covid19'],
+  mers: ['Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard', 'https://data.who.int/dashboards/mers'],
+};
 const accessDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-function whoCitation(checkedAt) {
+function whoCitation(virus, checkedAt) {
+  const [name, url] = WHO_DASHBOARDS[virus];
   const accessed = new Date(checkedAt ?? NaN);
-  const base = `data.who.int, ${WHO_DASHBOARD} [Dashboard]. https://data.who.int/dashboards/mers`;
+  const base = `data.who.int, ${name} [Dashboard]. ${url}`;
   if (Number.isNaN(accessed.getTime())) return `World Health Organization, ${base}`;
   return `World Health Organization ${accessed.getUTCFullYear()} ${base} (Accessed on ${accessDate.format(accessed)})`;
 }
@@ -726,7 +994,10 @@ function renderFooter() {
     if (repository) $('a', $(selector)).href = href;
   }
 
-  $('#who-citation').textContent = whoCitation(state.data?.checkedAt);
+  for (const virus of VIRUSES) {
+    $(`#who-citation-${virus}`).textContent = whoCitation(virus, state.sets[virus]?.checkedAt);
+  }
+  $('#footer-data').setAttribute('href', DATA_FILES[state.virus]);
 
   const publisher = localised(state.config?.publisher);
   $('#publisher').hidden = !publisher;
@@ -741,7 +1012,8 @@ function renderAll() {
   renderLinks();
   renderSupport();
   renderFooter();
-  if (!state.data) return;
+  if (!current()) return;
+  renderTabs();
   renderStatus();
   renderHeadline();
   renderCurve();
@@ -750,6 +1022,7 @@ function renderAll() {
   renderRecent();
   renderMap();
   renderTable();
+  renderAbout();
 }
 
 async function getJson(path) {
@@ -779,12 +1052,30 @@ async function start() {
   for (const button of $$('[data-lang]')) {
     button.addEventListener('click', () => {
       setLanguage(button.dataset.lang, { remember: true });
-      if (state.data) renderAll();
-      else {
-        renderLinks();
-        renderSupport();
-        if (document.body.classList.contains('has-error')) showLoadError();
-      }
+      renderAll();
+      if (document.body.classList.contains('has-error')) showLoadError();
+    });
+  }
+  for (const tab of $$('[data-virus]')) {
+    tab.addEventListener('click', () => selectVirus(tab.dataset.virus));
+    tab.addEventListener('keydown', (event) => {
+      const moves = { ArrowLeft: -1, ArrowRight: 1, Home: -VIRUSES.length, End: VIRUSES.length };
+      if (!(event.key in moves)) return;
+      const index = Math.min(VIRUSES.length - 1, Math.max(0, VIRUSES.indexOf(state.virus) + moves[event.key]));
+      selectVirus(VIRUSES[index], { focus: true });
+      event.preventDefault();
+    });
+  }
+  for (const button of $$('[data-measure]')) {
+    button.addEventListener('click', () => {
+      state.measure = button.dataset.measure;
+      renderCurve();
+    });
+  }
+  for (const button of $$('[data-range]')) {
+    button.addEventListener('click', () => {
+      state.range[state.virus] = button.dataset.range;
+      renderCurve();
     });
   }
   $('#country-search').addEventListener('input', (event) => {
@@ -793,6 +1084,10 @@ async function start() {
   });
   $('#country-recent').addEventListener('change', (event) => {
     state.recentOnly = event.target.checked;
+    renderTable();
+  });
+  $('#country-toggle').addEventListener('click', () => {
+    state.showAll = !state.showAll;
     renderTable();
   });
   $('#country-clear').addEventListener('click', () => {
@@ -804,20 +1099,26 @@ async function start() {
     $('#country-search').focus();
   });
 
-  const [data, world, config] = await Promise.allSettled([
-    getJson('data/mers.json'),
+  const [covid, mers, world, config] = await Promise.allSettled([
+    getJson(DATA_FILES.covid),
+    getJson(DATA_FILES.mers),
     getJson('assets/world.json'),
     getJson('site.config.json'),
   ]);
+  const usable = (result) =>
+    result.status === 'fulfilled' && result.value?.global && Array.isArray(result.value?.countries) ? result.value : null;
+  state.sets = { covid: usable(covid), mers: usable(mers) };
   state.config = config.status === 'fulfilled' ? config.value : null;
   state.world = world.status === 'fulfilled' ? world.value : null;
 
-  if (data.status !== 'fulfilled' || !data.value?.global || !Array.isArray(data.value?.countries)) {
+  const asked = new URLSearchParams(location.search).get('virus');
+  state.virus = [asked, ...VIRUSES].find((virus) => VIRUSES.includes(virus) && state.sets[virus]) ?? VIRUSES[0];
+
+  if (!current()) {
     renderAll();
     showLoadError();
     return;
   }
-  state.data = data.value;
   document.body.classList.add('is-ready');
   renderAll();
 

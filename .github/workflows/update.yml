@@ -1,7 +1,9 @@
 name: Update data and publish
 
-# Checks the official sources every six hours, commits data/mers.json when it
-# changes, and publishes the site to GitHub Pages.
+# Checks the official sources every six hours, commits the data files when they
+# change, and publishes the site to GitHub Pages. COVID-19 and MERS are updated
+# independently: if one fails, the other is still updated and published, and an
+# issue reports the failure.
 
 on:
   schedule:
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       allow_large_change:
-        description: Publish even if the global total moved more than the safety limits allow
+        description: Publish even if a world total moved more than the safety limits allow
         type: boolean
         default: false
 
@@ -58,14 +60,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/mers.json data/ref-countries.json
+          git add data
           git commit -m "$MESSAGE"
           git push || { git pull --rebase && git push; }
 
       - name: Check whether GitHub Pages is switched on
         id: pages
         run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The site was not published: only the main branch is published."
+          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
@@ -82,11 +87,15 @@ jobs:
           path: _site
 
       - name: Open an issue if the update failed
-        if: failure()
+        if: failure() || steps.data.outputs.failed != ''
+        env:
+          NOT_UPDATED: ${{ steps.data.outputs.failed }}
         run: |
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$FAILURE_ISSUE\"" --json number --jq 'length')
           if [ "$open" = "0" ]; then
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$FAILURE_ISSUE" --body "The update run failed, so the site keeps showing its last good data.
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$FAILURE_ISSUE" --body "The update run failed, in whole or in part, so the site keeps showing its last good data for what could not be updated.
+
+          Not updated: ${NOT_UPDATED:-everything}
 
           Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
@@ -94,7 +103,7 @@ jobs:
           fi
 
       - name: Close the failure issue once updates work again
-        if: success()
+        if: success() && steps.data.outputs.failed == ''
         run: |
           for number in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$FAILURE_ISSUE\"" --json number --jq '.[].number'); do
             gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Updates are working again."

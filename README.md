@@ -1,8 +1,8 @@
-# MERS Tracker
+# Coronavirus Tracker
 
-An independent, self-updating overview of MERS-CoV: recent cases, a table and map of cases by country, the official WHO and ECDC risk assessments, links to institutions and a donation button. English by default, with Italian as a second language.
+An independent, self-updating overview of two coronaviruses, COVID-19 and MERS: the latest reported cases and deaths, weekly trends, a map and a table by country, the official risk assessments for MERS, links to institutions and a donation button. English by default, with Italian as a second language.
 
-The site is a static page with no runtime dependencies. A scheduled GitHub Actions workflow fetches the official figures, checks them, commits `data/mers.json` when something changes, and publishes the site.
+The site is a static page with no runtime dependencies. A scheduled GitHub Actions workflow fetches the official figures, checks them, commits `data/covid.json` and `data/mers.json` when something changes, and publishes the site.
 
 This project is not affiliated with, or endorsed by, WHO, ECDC or any other institution. It gives general information, not medical advice.
 
@@ -11,7 +11,7 @@ This project is not affiliated with, or endorsed by, WHO, ECDC or any other inst
 1. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 2. Open **Actions → Update data and publish → Run workflow**.
 
-The site is then served at `https://<owner>.github.io/<repository>/`, or at `https://<owner>.github.io/` if the repository itself is named `<owner>.github.io`. From there the workflow runs by itself every six hours. Until Pages is switched on, the workflow still updates the data but skips publishing.
+The site is then served at `https://<owner>.github.io/<repository>/`, or at `https://<owner>.github.io/` if the repository itself is named `<owner>.github.io`. From there the workflow runs by itself every six hours. Until Pages is switched on, the workflow still updates the data but skips publishing. Only the `main` branch is published.
 
 No address is written in the code. When the site is published, `scripts/build-site.mjs` works out the site's address and the link to its source from the repository it runs in, so the project can be moved to another account or organisation, or renamed, without editing anything. Two settings in `site.config.json` override that:
 
@@ -32,37 +32,44 @@ Edit `site.config.json`:
 
 The button opens `url` and the page always states who receives the money. The site itself never handles payments. While `url` or `recipient` is empty, the donation section says donations are not set up yet.
 
-The list of institutional links lives in the same file.
+The list of institutional links lives in the same file. A link with `"for": "covid"` or `"for": "mers"` is shown only with that virus; a link without `for` is always shown.
 
 ## How the data is updated
 
-`scripts/update.mjs` reads three sources on every run:
+`scripts/update.mjs` reads these sources on every run:
 
 | What | Source | How |
 | --- | --- | --- |
-| Cases per country and per week since 2012 | [WHO MERS-CoV dashboard](https://data.who.int/dashboards/mers) | The same public data service the dashboard uses (`xmart-api-public.who.int`, table `RELAY_MERS`). |
-| Global deaths, WHO risk level, list of bulletins | [WHO Disease Outbreak News](https://www.who.int/emergencies/disease-outbreak-news) | The `www.who.int` content API. WHO publishes no machine-readable death counts, so the death toll and the risk level are read from the text of the newest bulletin that states them. |
-| Risk level for the EU/EEA | [ECDC monthly MERS-CoV update](https://www.ecdc.europa.eu/en/public-health-events/2012-EIP-00049) | The newest update page. |
+| COVID-19: weekly cases and deaths worldwide since 2020, the same per country for the last 26 weeks, and totals per country | [WHO COVID-19 dashboard](https://data.who.int/dashboards/covid19) | The public data service the dashboard uses (`xmart-api-public.who.int`, table `RELAY_COVID`). |
+| MERS: cases per country and per week since 2012 | [WHO MERS-CoV dashboard](https://data.who.int/dashboards/mers) | The same service, table `RELAY_MERS`. |
+| MERS: global deaths, WHO risk level, list of bulletins | [WHO Disease Outbreak News](https://www.who.int/emergencies/disease-outbreak-news) | The `www.who.int` content API. WHO publishes no machine-readable MERS death counts, so the death toll and the risk level are read from the text of the newest bulletin that states them. |
+| MERS: risk level for the EU/EEA | [ECDC monthly MERS-CoV update](https://www.ecdc.europa.eu/en/public-health-events/2012-EIP-00049) | The newest update page. |
 
-Everything on the page is derived from those: yearly and 90-day figures come from the weekly cumulative totals, with each week counted in the year in which it ends.
+Everything on the page is derived from those. For COVID-19, "28 days" means the four newest weeks in WHO's data, and the change is measured against the four weeks before them. For MERS, yearly and 90-day figures come from the weekly cumulative totals. A week counts in the year in which it ends.
+
+The two viruses are updated independently. If one cannot be read or fails its checks, its published file stays as it is and the other is still updated and published.
 
 ### Checks before anything is published
 
-- The case data must be complete and readable. If it is not, the run fails and the site keeps its last good data.
-- A drop of more than 10, or a rise of more than 500, in the global total between two runs stops the update until a person confirms it (run the workflow by hand with **allow_large_change**).
-- A death toll is only accepted from a sentence whose case figure matches WHO's global total, so country-level or single-year sentences cannot be mistaken for it. It can never go down by itself.
+- The case data must be complete and readable. If it is not, that virus keeps its last good data.
+- COVID-19: the weekly series must be unbroken and at least 300 weeks long, with at least 200 countries and areas. A fall of more than 0.5% in the world totals, or a rise of more than 5 million cases between two runs, stops the update until a person confirms it.
+- MERS: a drop of more than 10, or a rise of more than 500, in the global total between two runs stops the update in the same way.
+- To confirm a large change, run the workflow by hand with **allow_large_change**.
+- A MERS death toll is only accepted from a sentence whose case figure matches WHO's global total, so country-level or single-year sentences cannot be mistaken for it. It can never go down by itself.
 - If bulletins or the ECDC page cannot be read, their last published values are kept and the page says so.
-- If the country figures do not add up to WHO's global total, the page says so.
+- If country figures do not add up to WHO's world total, the page says so.
 
-When a run fails, the workflow opens an issue in this repository and closes it again once an update succeeds. If no update has succeeded for 48 hours, the page itself shows a notice.
+When a run fails, in whole or for one virus, the workflow opens an issue in this repository and closes it again once everything updates. If a virus has not been updated for 48 hours, the page shows a notice with it.
 
 ### Limits worth knowing
 
-- WHO refreshes its case data about once a week, so checking every six hours does not make the figures newer than WHO's.
-- WHO dates each case to a week, which can be earlier than the day the case was announced.
-- Deaths are available worldwide only, not per country.
-- Reading deaths and risk levels from text depends on WHO's and ECDC's wording. A change of wording does not produce a wrong number: the old value stays, flagged as such.
-- GitHub pauses scheduled workflows in repositories with no activity for 60 days. The workflow therefore commits the data file at least every 25 days even when nothing changed.
+- WHO refreshes its data about once a week, and its COVID-19 figures run two to three weeks behind. Checking every six hours does not make the figures newer than WHO's.
+- Many countries no longer test for or report every COVID-19 case, and many send no reports at all. A country without a report is shown with a dash, never with a zero.
+- The COVID-19 map shows reported cases, not rates per inhabitant.
+- WHO dates each MERS case to a week, which can be earlier than the day the case was announced.
+- MERS deaths are available worldwide only, not per country.
+- Reading MERS deaths and risk levels from text depends on WHO's and ECDC's wording. A change of wording does not produce a wrong number: the old value stays, flagged as such.
+- GitHub pauses scheduled workflows in repositories with no activity for 60 days. The workflow therefore commits the data files at least every 25 days even when nothing changed.
 
 ## Work on it locally
 
@@ -71,7 +78,8 @@ Requires Node.js 20 or later. Nothing needs installing to run the site, the upda
 ```sh
 npm run serve                                    # http://localhost:8080
 npm test                                         # parser and pipeline tests
-npm run update                                   # fetch live data into data/mers.json
+npm run update                                   # fetch live data into data/
+node scripts/update.mjs --only covid             # one virus: covid or mers
 node scripts/update.mjs --dry-run                # fetch and check, write nothing
 node scripts/update.mjs --fixtures test/fixtures # run without network access
 ```
@@ -87,7 +95,8 @@ assets/i18n.js        interface text in English and Italian
 assets/styles.css     styles, light and dark
 assets/world.json     pre-projected country outlines (built by scripts/build-map.mjs)
 site.config.json      donation details, institutional links, who runs the site
-data/mers.json        the published data (written by the workflow)
+data/covid.json       the published data (written by the workflow)
+data/mers.json
 scripts/              update script, its sources and checks; site assembly
 test/                 tests and recorded responses
 .github/workflows/    schedule, checks and publishing
@@ -100,13 +109,13 @@ To add a language, translate the `en` block in `assets/i18n.js` and add a button
 ## Licence
 
 - **Software and text written for this project:** MIT licence, in [`LICENSE.txt`](LICENSE.txt). You may use, change and share it, including commercially, as long as the licence text stays with it.
-- **Data and third-party material keep their own terms.** The case data is the World Health Organization's, under CC BY 4.0 with WHO's terms for datasets; risk levels come from WHO and ECDC publications; the base map is from Natural Earth and the typeface is Atkinson Hyperlegible Next. [`NOTICE.md`](NOTICE.md) says what each asks of anyone who reuses this project.
+- **Data and third-party material keep their own terms.** The COVID-19 and MERS case data is the World Health Organization's, under CC BY 4.0 with WHO's terms for datasets; MERS risk levels come from WHO and ECDC publications; the base map is from Natural Earth and the typeface is Atkinson Hyperlegible Next. [`NOTICE.md`](NOTICE.md) says what each asks of anyone who reuses this project.
 
 ## Disclaimer
 
-MERS Tracker is an independent project. It is not an official source, it is not affiliated with or endorsed by WHO, ECDC or any authority, and it does not give medical advice. Figures are copied automatically and can be late, incomplete or wrong; where they differ from the official sources, the official sources are right. The site is provided as it is, without warranty.
+Coronavirus Tracker is an independent project. It is not an official source, it is not affiliated with or endorsed by WHO, ECDC or any authority, and it does not give medical advice. Figures are copied automatically and can be late, incomplete or wrong; where they differ from the official sources, the official sources are right. The site is provided as it is, without warranty.
 
-The full text is shown on the site under "Disclaimer", in English and Italian (`disclaimer.*` in `assets/i18n.js`). The data file carries a short version in its `notice` field.
+The full text is shown on the site under "Disclaimer", in English and Italian (`disclaimer.*` in `assets/i18n.js`). The data files carry a short version in their `notice` field.
 
 ### Naming who runs the site
 

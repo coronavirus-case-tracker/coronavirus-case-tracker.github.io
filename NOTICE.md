@@ -6,24 +6,28 @@ It does not cover the data and the material listed here. Each keeps its own term
 
 ## Case data: World Health Organization
 
-`data/mers.json` is built from the dataset behind WHO's MERS-CoV dashboard.
+`data/covid.json` and `data/mers.json` are built from the datasets behind WHO's COVID-19 and MERS-CoV dashboards.
 
 - **Licence:** Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), together with WHO's [terms and conditions for datasets](https://data.who.int/redirect-pages/footer/learn-more/terms-and-conditions).
-- **Credit** it in the form WHO asks for, with the year and the date on which you accessed the data:
+- **Credit** them in the form WHO asks for, with the year and the date on which you accessed the data:
 
+  > World Health Organization 2026 data.who.int, WHO Coronavirus (COVID-19) dashboard [Dashboard]. https://data.who.int/dashboards/covid19 (Accessed on 25 December 2026)
+  >
   > World Health Organization 2026 data.who.int, Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard [Dashboard]. https://data.who.int/dashboards/mers (Accessed on 25 December 2026)
 
-  The site prints this line with the date of its latest check.
-- **What this project changes:** WHO's weekly cumulative totals are kept as they are. The yearly, 90-day and 12-month figures, the first, latest and peak weeks and the list of recent cases are calculated from them. Country names on the page come from the reader's browser, not from WHO.
+  The site prints these lines with the date of its latest check.
+- **What this project changes:** WHO's weekly counts and totals are kept as they are. For COVID-19, the 28-day sums, the yearly figures, the peak weeks, the number of places reporting and the cases not assigned to a place are calculated from them. For MERS, the yearly, 90-day and 12-month figures, the first, latest and peak weeks and the list of recent cases are calculated from the weekly cumulative totals. Country names on the page come from the reader's browser, not from WHO.
 - **No endorsement:** do not state or suggest that WHO endorses you, your site or your figures, and do not use WHO's name or emblem beyond crediting the source.
 - WHO provides the data without warranty and can change or withdraw the data, the way to access it or its terms at any time.
 
+The files in `test/fixtures` whose names start with `covid_`, and `ref_country.json`, are WHO data recorded on 25 December 2026 and fall under the same terms.
+
 ## Bulletins and risk levels: WHO and ECDC
 
-- The list of bulletins shows the titles of WHO Disease Outbreak News items and links to them. The global number of deaths and WHO's risk level are facts read from those bulletins. WHO publishes its material under CC BY-NC-SA 3.0 IGO unless it says otherwise, which allows non-commercial reuse only; see WHO's page on [copyright and licensing](https://www.who.int/copyright). Reusing more than titles and facts, for example the text of a bulletin, needs to meet those terms.
-- The risk level for the EU/EEA is read from ECDC's monthly MERS-CoV update. ECDC licenses the material it owns under CC BY 4.0 on three conditions: name ECDC as the creator, link to the licence and say if you changed the material. This project takes only the risk level, and the Italian page shows it in translation. See ECDC's [copyright notice](https://www.ecdc.europa.eu/en/copyright).
+- The list of bulletins shows the titles of WHO Disease Outbreak News items and links to them. The global number of MERS deaths and WHO's risk level are facts read from those bulletins. WHO publishes its material under CC BY-NC-SA 3.0 IGO unless it says otherwise, which allows non-commercial reuse only; see WHO's page on [copyright and licensing](https://www.who.int/copyright). Reusing more than titles and facts, for example the text of a bulletin, needs to meet those terms.
+- The MERS risk level for the EU/EEA is read from ECDC's monthly MERS-CoV update. ECDC licenses the material it owns under CC BY 4.0 on three conditions: name ECDC as the creator, link to the licence and say if you changed the material. This project takes only the risk level, and the Italian page shows it in translation. See ECDC's [copyright notice](https://www.ecdc.europa.eu/en/copyright).
 
-No text from WHO or ECDC publications is stored in this repository. The sentences in `test/fixtures` are stand-ins written for the tests.
+No text from WHO or ECDC publications is stored in this repository. The sentences in `test/fixtures/don.json` and the two ECDC pages there are stand-ins written for the tests.
 
 ## Base map
 

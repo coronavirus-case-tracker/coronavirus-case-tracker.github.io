@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>MERS Tracker – Latest MERS-CoV Cases and Map by Country</title>
-  <meta name="description" content="Independent, automatically updated overview of MERS-CoV: cases by country, map, latest reports and the official WHO and ECDC risk assessments.">
+  <title>Coronavirus Tracker – COVID-19 and MERS Cases by Country</title>
+  <meta name="description" content="Independent, automatically updated overview of COVID-19 and MERS: latest cases and deaths by country, maps and trends, from official WHO and ECDC sources.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f1f3f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1c1f" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="MERS Tracker">
-  <meta property="og:title" content="MERS Tracker – Latest MERS-CoV Cases and Map by Country">
-  <meta property="og:description" content="Cases by country, map, latest reports and official risk assessments. Updated automatically from WHO and ECDC sources.">
+  <meta property="og:site_name" content="Coronavirus Tracker">
+  <meta property="og:title" content="Coronavirus Tracker – COVID-19 and MERS Cases by Country">
+  <meta property="og:description" content="Latest COVID-19 and MERS cases and deaths by country, with maps and trends. Updated automatically from WHO and ECDC sources.">
   <meta property="og:image" content="assets/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -33,8 +33,8 @@
   <header class="masthead">
     <div class="wrap masthead__row">
       <div class="brand">
-        <a class="brand__name" href="./">MERS Tracker</a>
-        <p class="brand__note" data-i18n="brand.note">Independent overview of MERS-CoV, built on official data</p>
+        <a class="brand__name" href="./">Coronavirus Tracker</a>
+        <p class="brand__note" data-i18n="brand.note">Independent overview of COVID-19 and MERS, built on official data</p>
       </div>
       <div class="lang" role="group" aria-label="Language" data-i18n-label="lang.label">
         <button type="button" data-lang="en" aria-pressed="true" lang="en"><abbr title="English">EN</abbr></button>
@@ -45,18 +45,44 @@
   </header>
 
   <main id="main">
-    <section class="lead wrap" aria-labelledby="headline">
+    <div class="lead wrap">
       <p class="status" id="status" role="status" data-i18n="status.loading">Loading the latest data…</p>
       <div id="notices"></div>
       <noscript><p class="notice">This page needs JavaScript to show the figures. The official sources are listed below.</p></noscript>
 
-      <div class="needs-data">
-        <h1 id="headline">MERS cases worldwide</h1>
+      <div class="tabs needs-data" id="tabs" role="tablist" aria-label="Virus" data-i18n-label="tabs.label">
+        <button type="button" class="tab" role="tab" id="tab-covid" data-virus="covid" aria-controls="detail" aria-selected="true">
+          <span class="tab__name">COVID-19</span>
+          <span class="tab__value" id="tab-covid-value"></span>
+          <span class="tab__unit" id="tab-covid-unit"></span>
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-mers" data-virus="mers" aria-controls="detail" aria-selected="false" tabindex="-1">
+          <span class="tab__name">MERS</span>
+          <span class="tab__value" id="tab-mers-value"></span>
+          <span class="tab__unit" id="tab-mers-unit"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="detail" role="tabpanel" aria-labelledby="tab-covid">
+      <section class="wrap needs-data" aria-labelledby="headline">
+        <h1 id="headline">COVID-19 and MERS cases worldwide</h1>
         <p class="lead__sub" id="subline"></p>
+        <p class="lead__note" id="lead-note" hidden></p>
 
         <figure class="curve">
-          <figcaption>
-            <span data-i18n="curve.caption">Weekly MERS cases reported to WHO since 2012</span>
+          <figcaption class="curve__head">
+            <span id="curve-caption"></span>
+            <span class="curve__controls">
+              <span class="seg" id="curve-measure" role="group" aria-label="Figure shown" data-i18n-label="curve.measure.label" hidden>
+                <button type="button" data-measure="cases" aria-pressed="true" data-i18n="curve.measure.cases">Cases</button>
+                <button type="button" data-measure="deaths" aria-pressed="false" data-i18n="curve.measure.deaths">Deaths</button>
+              </span>
+              <span class="seg" id="curve-range" role="group" aria-label="Period" data-i18n-label="curve.range.label">
+                <button type="button" data-range="year" aria-pressed="true" data-i18n="curve.range.year">Last 12 months</button>
+                <button type="button" data-range="all" aria-pressed="false" id="curve-range-all">Since 2020</button>
+              </span>
+            </span>
           </figcaption>
           <div class="curve__plot">
             <div id="curve" class="curve__svg" tabindex="0" role="group"></div>
@@ -64,172 +90,129 @@
           </div>
           <ul id="curve-key" class="key-list" hidden></ul>
           <details class="table-view">
-            <summary data-i18n="curve.table">Show cases by year as a table</summary>
+            <summary data-i18n="curve.table">Show the figures by year as a table</summary>
             <table class="plain">
-              <thead>
-                <tr>
-                  <th scope="col" data-i18n="curve.year">Year</th>
-                  <th scope="col" class="num" data-i18n="curve.cases">Cases</th>
-                </tr>
-              </thead>
+              <thead id="years-head"></thead>
               <tbody id="years-body" class="num-cells"></tbody>
             </table>
           </details>
         </figure>
-      </div>
-    </section>
+      </section>
 
-    <section class="wrap section needs-data" aria-labelledby="figures-heading">
-      <h2 id="figures-heading" class="visually-hidden" data-i18n="figures.heading">Key figures</h2>
-      <dl class="figures">
-        <div>
-          <dt id="fig-year-label">Cases this year</dt>
-          <dd id="fig-year"></dd>
-          <dd class="figures__note" id="fig-year-note"></dd>
-        </div>
-        <div>
-          <dt data-i18n="figures.total">Cases since 2012</dt>
-          <dd id="fig-total"></dd>
-          <dd class="figures__note" id="fig-total-note"></dd>
-        </div>
-        <div>
-          <dt data-i18n="figures.deaths">Deaths since 2012</dt>
-          <dd id="fig-deaths"></dd>
-          <dd class="figures__note" id="fig-deaths-note"></dd>
-        </div>
-        <div>
-          <dt data-i18n="figures.countries">Countries with cases</dt>
-          <dd id="fig-countries"></dd>
-          <dd class="figures__note" id="fig-countries-note"></dd>
-        </div>
-      </dl>
-    </section>
+      <section class="wrap section needs-data" aria-labelledby="figures-heading">
+        <h2 id="figures-heading" class="visually-hidden" data-i18n="figures.heading">Key figures</h2>
+        <dl class="figures" id="figures"></dl>
+      </section>
 
-    <section class="wrap section needs-data" aria-labelledby="risk-heading">
-      <div class="section__head">
-        <h2 id="risk-heading" data-i18n="risk.heading">Official risk assessments</h2>
-        <p data-i18n="risk.intro">These are the agencies’ own assessments. This site does not assess risk.</p>
-      </div>
-      <div class="risk">
-        <div class="risk__item">
-          <h3><span data-i18n="risk.who.scope">Worldwide</span></h3>
-          <p class="risk__agency" data-i18n="risk.who.agency">World Health Organization</p>
-          <p class="risk__level" id="risk-who-level"></p>
-          <div class="meter" id="risk-who-meter" role="img"></div>
-          <p class="small" id="risk-who-note"></p>
+      <section class="wrap section needs-data" id="risk-section" aria-labelledby="risk-heading">
+        <div class="section__head">
+          <h2 id="risk-heading" data-i18n="risk.heading">Official risk assessments</h2>
+          <p data-i18n="risk.intro">These are the agencies’ own assessments. This site does not assess risk.</p>
         </div>
-        <div class="risk__item">
-          <h3><span data-i18n="risk.ecdc.scope">European Union and EEA</span></h3>
-          <p class="risk__agency" data-i18n="risk.ecdc.agency">European Centre for Disease Prevention and Control</p>
-          <p class="risk__level" id="risk-ecdc-level"></p>
-          <div class="meter" id="risk-ecdc-meter" role="img"></div>
-          <p class="small" id="risk-ecdc-note"></p>
+        <div class="risk">
+          <div class="risk__item">
+            <h3><span data-i18n="risk.who.scope">Worldwide</span></h3>
+            <p class="risk__agency" data-i18n="risk.who.agency">World Health Organization</p>
+            <p class="risk__level" id="risk-who-level"></p>
+            <div class="meter" id="risk-who-meter" role="img"></div>
+            <p class="small" id="risk-who-note"></p>
+          </div>
+          <div class="risk__item">
+            <h3><span data-i18n="risk.ecdc.scope">European Union and EEA</span></h3>
+            <p class="risk__agency" data-i18n="risk.ecdc.agency">European Centre for Disease Prevention and Control</p>
+            <p class="risk__level" id="risk-ecdc-level"></p>
+            <div class="meter" id="risk-ecdc-meter" role="img"></div>
+            <p class="small" id="risk-ecdc-note"></p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="wrap section needs-data">
-      <div class="pair">
-        <div>
-          <h2 data-i18n="recent.heading">Latest cases in WHO data</h2>
-          <table class="plain">
-            <thead>
-              <tr>
-                <th scope="col" data-i18n="recent.week">Week ending</th>
-                <th scope="col" data-i18n="recent.country">Country</th>
-                <th scope="col" class="num" data-i18n="recent.added">New cases</th>
-                <th scope="col" class="num" data-i18n="recent.total">Country total</th>
-              </tr>
-            </thead>
-            <tbody id="recent-body"></tbody>
+      <section class="wrap section needs-data" id="recent-section">
+        <div class="pair">
+          <div>
+            <h2 data-i18n="recent.heading">Latest cases in WHO data</h2>
+            <table class="plain">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="recent.week">Week ending</th>
+                  <th scope="col" data-i18n="recent.country">Country</th>
+                  <th scope="col" class="num" data-i18n="recent.added">New cases</th>
+                  <th scope="col" class="num" data-i18n="recent.total">Country total</th>
+                </tr>
+              </thead>
+              <tbody id="recent-body"></tbody>
+            </table>
+            <p class="small" data-i18n="recent.note">WHO assigns each case to a week. That week can be earlier than the date the case was announced.</p>
+          </div>
+          <div>
+            <h2 data-i18n="bulletins.heading">WHO outbreak bulletins</h2>
+            <ul class="bulletins" id="bulletins"></ul>
+            <p class="small" data-i18n="bulletins.note">Titles are shown as published by WHO, in English.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section needs-data" id="map-section" aria-labelledby="map-heading">
+        <h2 id="map-heading"></h2>
+        <div class="map" id="map-frame">
+          <div class="map__world" id="map-world" role="img"></div>
+          <figure class="map__inset" id="map-inset-figure">
+            <div id="map-inset"></div>
+            <figcaption data-i18n="mers.map.inset">Arabian Peninsula, enlarged</figcaption>
+          </figure>
+          <div id="map-tip" class="tip tip--map" hidden></div>
+        </div>
+        <div class="legend">
+          <p class="legend__title" id="map-legend-title"></p>
+          <ul id="map-legend"></ul>
+        </div>
+        <p class="small"><span id="map-note"></span> <span data-i18n="source.who">Source: World Health Organization.</span></p>
+      </section>
+
+      <section class="wrap section needs-data" aria-labelledby="table-heading">
+        <h2 id="table-heading"></h2>
+        <div class="filters">
+          <label class="field">
+            <span data-i18n="table.search">Search countries</span>
+            <input type="search" id="country-search" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="check">
+            <input type="checkbox" id="country-recent">
+            <span id="country-recent-label"></span>
+          </label>
+          <p class="filters__count" id="country-count" role="status"></p>
+        </div>
+        <div class="table-scroll">
+          <table class="plain countries" id="country-table">
+            <thead id="country-head"></thead>
+            <tbody id="country-body"></tbody>
           </table>
-          <p class="small" data-i18n="recent.note">WHO assigns each case to a week. That week can be earlier than the date the case was announced.</p>
         </div>
-        <div>
-          <h2 data-i18n="bulletins.heading">WHO outbreak bulletins</h2>
-          <ul class="bulletins" id="bulletins"></ul>
-          <p class="small" data-i18n="bulletins.note">Titles are shown as published by WHO, in English.</p>
-        </div>
-      </div>
-    </section>
+        <p class="more" id="country-more" hidden>
+          <button type="button" class="text-button" id="country-toggle"></button>
+        </p>
+        <p id="country-empty" class="empty" hidden>
+          <span data-i18n="table.empty">No country matches your search.</span>
+          <button type="button" class="text-button" id="country-clear" data-i18n="table.clear">Clear search</button>
+        </p>
+        <p class="small" id="country-note"></p>
+      </section>
 
-    <section class="wrap section needs-data" id="map-section" aria-labelledby="map-heading">
-      <h2 id="map-heading" data-i18n="map.heading">Where cases have been reported</h2>
-      <div class="map" id="map-frame">
-        <div class="map__world" id="map-world" role="img"></div>
-        <figure class="map__inset">
-          <div id="map-inset"></div>
-          <figcaption data-i18n="map.inset">Arabian Peninsula, enlarged</figcaption>
-        </figure>
-        <div id="map-tip" class="tip tip--map" hidden></div>
-      </div>
-      <div class="legend">
-        <p class="legend__title" data-i18n="map.legend">Cases since 2012</p>
-        <ul>
-          <li><span class="swatch b5"></span><span data-i18n="map.bin.5">1,000 or more</span></li>
-          <li><span class="swatch b4"></span><span data-i18n="map.bin.4">100 to 999</span></li>
-          <li><span class="swatch b3"></span><span data-i18n="map.bin.3">10 to 99</span></li>
-          <li><span class="swatch b2"></span><span data-i18n="map.bin.2">2 to 9</span></li>
-          <li><span class="swatch b1"></span><span data-i18n="map.bin.1">1</span></li>
-          <li><span class="swatch b0"></span><span data-i18n="map.bin.0">None reported</span></li>
-          <li><span class="swatch swatch--ring"></span><span data-i18n="map.recent">Cases in the last 12 months</span></li>
-        </ul>
-      </div>
-      <p class="small"><span data-i18n="map.note">Countries are shown by where cases were reported, which is not always where the infection happened.</span> <span data-i18n="source.who">Source: World Health Organization.</span></p>
-    </section>
-
-    <section class="wrap section needs-data" aria-labelledby="table-heading">
-      <h2 id="table-heading" data-i18n="table.heading">Cases by country</h2>
-      <div class="filters">
-        <label class="field">
-          <span data-i18n="table.search">Search countries</span>
-          <input type="search" id="country-search" autocomplete="off" spellcheck="false">
-        </label>
-        <label class="check">
-          <input type="checkbox" id="country-recent">
-          <span data-i18n="table.recentOnly">Only countries with cases in the last 12 months</span>
-        </label>
-        <p class="filters__count" id="country-count" role="status"></p>
-      </div>
-      <div class="table-scroll">
-        <table class="plain countries" id="country-table">
-          <thead id="country-head"></thead>
-          <tbody id="country-body"></tbody>
-        </table>
-      </div>
-      <p id="country-empty" class="empty" hidden>
-        <span data-i18n="table.empty">No country matches your search.</span>
-        <button type="button" class="text-button" id="country-clear" data-i18n="table.clear">Clear search</button>
-      </p>
-      <p class="small">
-        <span class="recent-mark" aria-hidden="true"></span>
-        <span data-i18n="table.recentMark">Cases in the last 12 months</span>.
-        <span data-i18n="table.weeks">Dates are the end of the week WHO assigns to a case.</span>
-        <span data-i18n="source.who">Source: World Health Organization.</span>
-      </p>
-    </section>
-
-    <section class="wrap section">
-      <div class="pair">
-        <div class="prose">
-          <h2 data-i18n="about.heading">What MERS is</h2>
-          <p data-i18n="about.1">Middle East respiratory syndrome (MERS) is a respiratory illness caused by a coronavirus, MERS-CoV, first identified in 2012.</p>
-          <p data-i18n="about.2">Most people are infected through contact with dromedary camels. The virus also passes between people in close contact, mainly in hospitals.</p>
-          <p data-i18n="about.3">Typical symptoms are fever, cough and shortness of breath. Illness ranges from none at all to severe pneumonia; older people and those with chronic conditions are at higher risk.</p>
-          <p data-i18n="about.4">There is no licensed vaccine or specific treatment. Care supports the patient through the illness.</p>
-          <p data-i18n="about.5">To lower the risk, wash your hands before and after touching animals, avoid contact with sick camels, and do not consume raw camel milk or undercooked camel meat.</p>
-          <p data-i18n="about.6">If you develop fever, cough or breathing difficulty within 14 days of visiting an affected area, contact a doctor and mention where you have been.</p>
-          <p>
-            <a href="https://www.who.int/news-room/fact-sheets/detail/middle-east-respiratory-syndrome-coronavirus-(MERS-CoV)" rel="noopener noreferrer" data-i18n="about.more">Read the WHO fact sheet</a>
-          </p>
-          <p class="small" data-i18n="about.disclaimer">This is general information, not medical advice.</p>
+      <section class="wrap section needs-data">
+        <div class="pair">
+          <div>
+            <h2 id="about-heading"></h2>
+            <div class="prose" id="about-body"></div>
+            <p class="about-more"><a id="about-more" href="#" rel="noopener noreferrer"></a></p>
+            <p class="small" data-i18n="about.disclaimer">This is general information, not medical advice.</p>
+          </div>
+          <div>
+            <h2 data-i18n="links.heading">Official sources</h2>
+            <div id="links" class="links"></div>
+          </div>
         </div>
-        <div>
-          <h2 data-i18n="links.heading">Official sources</h2>
-          <div id="links" class="links"></div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section class="wrap section support" id="support" aria-labelledby="support-heading">
       <h2 id="support-heading" data-i18n="support.heading">Donate</h2>
@@ -244,7 +227,7 @@
             <div>
               <dt data-i18n="disclaimer.official.t">Not an official source</dt>
               <dd>
-                <p data-i18n="disclaimer.official.d">MERS Tracker is an independent project. It is not affiliated with, endorsed by or run on behalf of the World Health Organization, the European Centre for Disease Prevention and Control or any government or health authority. Those organisations are named only to credit the sources of the data.</p>
+                <p data-i18n="disclaimer.official.d">Coronavirus Tracker is an independent project. It is not affiliated with, endorsed by or run on behalf of the World Health Organization, the European Centre for Disease Prevention and Control or any government or health authority. Those organisations are named only to credit the sources of the data.</p>
               </dd>
             </div>
             <div>
@@ -298,8 +281,9 @@
             <div>
               <dt data-i18n="licence.data.t">Case data</dt>
               <dd>
-                <p class="citation" id="who-citation" lang="en">World Health Organization, data.who.int, Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard [Dashboard]. https://data.who.int/dashboards/mers</p>
-                <p data-i18n="licence.data.d">Used under the Creative Commons Attribution 4.0 licence and WHO’s terms for datasets. The weekly totals are WHO’s. This site calculates the yearly, 90-day and 12-month figures from them. WHO does not endorse this site or its figures.</p>
+                <p class="citation" id="who-citation-covid" lang="en">World Health Organization, data.who.int, WHO Coronavirus (COVID-19) dashboard [Dashboard]. https://data.who.int/dashboards/covid19</p>
+                <p class="citation" id="who-citation-mers" lang="en">World Health Organization, data.who.int, Middle East respiratory syndrome coronavirus (MERS-CoV) Dashboard [Dashboard]. https://data.who.int/dashboards/mers</p>
+                <p data-i18n="licence.data.d">Used under the Creative Commons Attribution 4.0 licence and WHO’s terms for datasets. Weekly counts and totals are WHO’s. This site calculates the 28-day, 90-day, 12-month and yearly figures from them. WHO does not endorse this site or its figures.</p>
                 <ul class="inline-links">
                   <li><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer license" data-i18n="licence.cc">CC BY 4.0 licence</a></li>
                   <li><a href="https://data.who.int/redirect-pages/footer/learn-more/terms-and-conditions" rel="noopener noreferrer" data-i18n="licence.data.terms">WHO terms for datasets</a></li>
@@ -344,12 +328,12 @@
 
   <footer class="footer">
     <div class="wrap">
-      <p data-i18n="footer.independent">MERS Tracker is an independent project. It is not an official source and does not give medical advice.</p>
+      <p data-i18n="footer.independent">Coronavirus Tracker is an independent project. It is not an official source and does not give medical advice.</p>
       <ul class="footer__links">
         <li><a href="#disclaimer" data-i18n="disclaimer.heading">Disclaimer</a></li>
         <li><a href="#licence" data-i18n="licence.heading">Licence and credits</a></li>
         <li id="footer-method" hidden><a href="#" rel="noopener noreferrer" data-i18n="footer.method">How the data is updated</a></li>
-        <li><a href="data/mers.json" data-i18n="footer.data">Download the data (JSON)</a></li>
+        <li><a id="footer-data" href="data/covid.json" data-i18n="footer.data">Download the data (JSON)</a></li>
       </ul>
     </div>
   </footer>

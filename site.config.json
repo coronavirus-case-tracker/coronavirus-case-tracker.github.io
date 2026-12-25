@@ -12,24 +12,43 @@
       "group": { "en": "World Health Organization", "it": "Organizzazione mondiale della sanità" },
       "items": [
         {
+          "url": "https://data.who.int/dashboards/covid19",
+          "label": { "en": "COVID-19 dashboard", "it": "Dashboard COVID-19 (in inglese)" },
+          "for": "covid"
+        },
+        {
+          "url": "https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)",
+          "label": { "en": "COVID-19 fact sheet", "it": "Scheda informativa sul COVID-19 (in inglese)" },
+          "for": "covid"
+        },
+        {
+          "url": "https://www.who.int/health-topics/coronavirus",
+          "label": { "en": "COVID-19 health topic", "it": "Pagina tematica sul COVID-19 (in inglese)" },
+          "for": "covid"
+        },
+        {
+          "url": "https://data.who.int/dashboards/mers",
+          "label": { "en": "MERS-CoV dashboard", "it": "Dashboard MERS-CoV (in inglese)" },
+          "for": "mers"
+        },
+        {
           "url": "https://www.who.int/news-room/fact-sheets/detail/middle-east-respiratory-syndrome-coronavirus-(MERS-CoV)",
-          "label": { "en": "MERS-CoV fact sheet", "it": "Scheda informativa su MERS-CoV (in inglese)" }
+          "label": { "en": "MERS-CoV fact sheet", "it": "Scheda informativa su MERS-CoV (in inglese)" },
+          "for": "mers"
+        },
+        {
+          "url": "https://www.who.int/health-topics/middle-east-respiratory-syndrome-coronavirus-mers",
+          "label": { "en": "MERS health topic", "it": "Pagina tematica sulla MERS (in inglese)" },
+          "for": "mers"
+        },
+        {
+          "url": "https://www.emro.who.int/health-topics/mers-cov",
+          "label": { "en": "Regional Office for the Eastern Mediterranean: MERS", "it": "Ufficio regionale per il Mediterraneo orientale: MERS (in inglese)" },
+          "for": "mers"
         },
         {
           "url": "https://www.who.int/emergencies/disease-outbreak-news",
           "label": { "en": "Disease Outbreak News", "it": "Bollettini sui focolai (Disease Outbreak News, in inglese)" }
-        },
-        {
-          "url": "https://data.who.int/dashboards/mers",
-          "label": { "en": "MERS-CoV dashboard", "it": "Dashboard MERS-CoV (in inglese)" }
-        },
-        {
-          "url": "https://www.who.int/health-topics/middle-east-respiratory-syndrome-coronavirus-mers",
-          "label": { "en": "MERS health topic", "it": "Pagina tematica sulla MERS (in inglese)" }
-        },
-        {
-          "url": "https://www.emro.who.int/health-topics/mers-cov",
-          "label": { "en": "Regional Office for the Eastern Mediterranean: MERS", "it": "Ufficio regionale per il Mediterraneo orientale: MERS (in inglese)" }
         }
       ]
     },
@@ -37,12 +56,19 @@
       "group": { "en": "European Union", "it": "Unione europea" },
       "items": [
         {
+          "url": "https://www.ecdc.europa.eu/en/covid-19",
+          "label": { "en": "ECDC: COVID-19", "it": "ECDC: COVID-19 (in inglese)" },
+          "for": "covid"
+        },
+        {
           "url": "https://www.ecdc.europa.eu/en/middle-east-respiratory-syndrome-coronavirus/threats-and-outbreaks",
-          "label": { "en": "ECDC: MERS-CoV worldwide overview", "it": "ECDC: quadro mondiale su MERS-CoV (in inglese)" }
+          "label": { "en": "ECDC: MERS-CoV worldwide overview", "it": "ECDC: quadro mondiale su MERS-CoV (in inglese)" },
+          "for": "mers"
         },
         {
           "url": "https://www.ecdc.europa.eu/en/public-health-events/2012-EIP-00049",
-          "label": { "en": "ECDC: monthly MERS-CoV updates", "it": "ECDC: aggiornamenti mensili su MERS-CoV (in inglese)" }
+          "label": { "en": "ECDC: monthly MERS-CoV updates", "it": "ECDC: aggiornamenti mensili su MERS-CoV (in inglese)" },
+          "for": "mers"
         }
       ]
     },
@@ -52,6 +78,11 @@
         {
           "url": "https://www.salute.gov.it/new/",
           "label": { "en": "Ministry of Health (in Italian)", "it": "Ministero della Salute" }
+        },
+        {
+          "url": "https://www.epicentro.iss.it/coronavirus/aggiornamenti",
+          "label": { "en": "Istituto Superiore di Sanità, EpiCentro: COVID-19 updates (in Italian)", "it": "Istituto Superiore di Sanità, EpiCentro: aggiornamenti sul COVID-19" },
+          "for": "covid"
         },
         {
           "url": "https://www.epicentro.iss.it/coronavirus/cosa-sono",
@@ -67,12 +98,19 @@
       "group": { "en": "Other agencies", "it": "Altre agenzie" },
       "items": [
         {
+          "url": "https://www.cdc.gov/covid/",
+          "label": { "en": "US Centers for Disease Control and Prevention: COVID-19", "it": "CDC degli Stati Uniti: COVID-19 (in inglese)" },
+          "for": "covid"
+        },
+        {
           "url": "https://www.cdc.gov/mers/",
-          "label": { "en": "US Centers for Disease Control and Prevention: MERS", "it": "CDC degli Stati Uniti: MERS (in inglese)" }
+          "label": { "en": "US Centers for Disease Control and Prevention: MERS", "it": "CDC degli Stati Uniti: MERS (in inglese)" },
+          "for": "mers"
         },
         {
           "url": "https://www.fao.org/animal-health/situation-updates/mers-coronavirus",
-          "label": { "en": "FAO: MERS-CoV in animals", "it": "FAO: MERS-CoV negli animali (in inglese)" }
+          "label": { "en": "FAO: MERS-CoV in animals", "it": "FAO: MERS-CoV negli animali (in inglese)" },
+          "for": "mers"
         }
       ]
     }

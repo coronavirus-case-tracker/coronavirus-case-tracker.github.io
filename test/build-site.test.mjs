@@ -42,8 +42,10 @@ test('the published page gets absolute sharing addresses', () => {
   assert.throws(() => finishHtml('<html></html>', 'https://x/'), /sharing image tag not found/);
 });
 
-test('no personal account name is written in the published sources', () => {
-  for (const file of ['index.html', 'site.config.json', 'assets/app.js', 'assets/i18n.js', 'scripts/lib/sources.mjs', 'README.md', 'NOTICE.md', 'LICENSE.txt']) {
-    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /github\.(com|io)\/(?!topojson\/)[\w-]+\/mers-cov-tracker|[\w-]+\.github\.io\/mers-cov-tracker/, file);
+test('no account or site address is written in the published sources', () => {
+  // Addresses are worked out when the site is built, so the project can move without edits.
+  const files = ['index.html', 'site.config.json', 'assets/app.js', 'assets/i18n.js', 'scripts/lib/sources.mjs', 'README.md', 'NOTICE.md', 'LICENSE.txt'];
+  for (const file of files) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /github\.com\/(?!topojson\/|apps\/)[\w-]+\/[\w.-]*tracker|[\w-]*tracker[\w-]*\.github\.io/i, file);
   }
 });

@@ -1,9 +1,9 @@
 {
-  "name": "mers-cov-tracker",
-  "version": "1.0.0",
+  "name": "coronavirus-tracker",
+  "version": "2.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Independent, self-updating overview of MERS-CoV cases built from official WHO and ECDC sources.",
+  "description": "Independent, self-updating overview of COVID-19 and MERS cases built from official WHO and ECDC sources.",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
