@@ -33,7 +33,7 @@
   <header class="masthead">
     <div class="wrap masthead__row">
       <div class="brand">
-        <a class="brand__name" href="./">Coronavirus Tracker</a>
+        <a class="brand__name" href="./"><img class="brand__mark" src="assets/favicon.svg" alt="" width="24" height="24">Coronavirus Tracker</a>
         <p class="brand__note" data-i18n="brand.note">Independent overview of COVID-19 and MERS, built on official data</p>
       </div>
       <div class="lang" role="group" aria-label="Language" data-i18n-label="lang.label">
@@ -42,6 +42,20 @@
       </div>
       <a class="button" href="#support" data-i18n="nav.donate">Donate</a>
     </div>
+    <nav class="subnav" aria-label="On this page" data-i18n-label="nav.label">
+      <div class="wrap subnav__row">
+        <ul class="subnav__links" id="subnav-links">
+          <li><a href="#trend" data-i18n="nav.trend">Trend</a></li>
+          <li><a href="#map" data-i18n="nav.map">Map</a></li>
+          <li><a href="#countries" data-i18n="nav.countries">Countries</a></li>
+          <li><a href="#about" data-i18n="nav.about">About</a></li>
+        </ul>
+        <div class="seg subnav__virus" id="virus-switch" role="group" aria-label="Virus" data-i18n-label="tabs.label" hidden>
+          <button type="button" data-virus="covid" aria-pressed="true">COVID-19</button>
+          <button type="button" data-virus="mers" aria-pressed="false">MERS</button>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main id="main">
@@ -55,11 +69,15 @@
           <span class="tab__name">COVID-19</span>
           <span class="tab__value" id="tab-covid-value"></span>
           <span class="tab__unit" id="tab-covid-unit"></span>
+          <span class="tab__trend" id="tab-covid-trend"></span>
+          <span class="tab__spark" id="tab-covid-spark" aria-hidden="true"></span>
         </button>
         <button type="button" class="tab" role="tab" id="tab-mers" data-virus="mers" aria-controls="detail" aria-selected="false" tabindex="-1">
           <span class="tab__name">MERS</span>
           <span class="tab__value" id="tab-mers-value"></span>
           <span class="tab__unit" id="tab-mers-unit"></span>
+          <span class="tab__trend" id="tab-mers-trend"></span>
+          <span class="tab__spark" id="tab-mers-spark" aria-hidden="true"></span>
         </button>
       </div>
     </div>
@@ -70,9 +88,14 @@
         <p class="lead__sub" id="subline"></p>
         <p class="lead__note" id="lead-note" hidden></p>
 
+        <h2 id="figures-heading" class="visually-hidden" data-i18n="figures.heading">Key figures</h2>
+        <dl class="figures" id="figures"></dl>
+      </section>
+
+      <section class="wrap section needs-data" id="trend" aria-labelledby="curve-caption">
         <figure class="curve">
           <figcaption class="curve__head">
-            <span id="curve-caption"></span>
+            <h2 id="curve-caption"></h2>
             <span class="curve__controls">
               <span class="seg" id="curve-measure" role="group" aria-label="Figure shown" data-i18n-label="curve.measure.label" hidden>
                 <button type="button" data-measure="cases" aria-pressed="true" data-i18n="curve.measure.cases">Cases</button>
@@ -97,11 +120,6 @@
             </table>
           </details>
         </figure>
-      </section>
-
-      <section class="wrap section needs-data" aria-labelledby="figures-heading">
-        <h2 id="figures-heading" class="visually-hidden" data-i18n="figures.heading">Key figures</h2>
-        <dl class="figures" id="figures"></dl>
       </section>
 
       <section class="wrap section needs-data" id="risk-section" aria-labelledby="risk-heading">
@@ -152,7 +170,7 @@
         </div>
       </section>
 
-      <section class="wrap section needs-data" id="map-section" aria-labelledby="map-heading">
+      <section class="wrap section needs-data" id="map" aria-labelledby="map-heading">
         <h2 id="map-heading"></h2>
         <div class="map" id="map-frame">
           <div class="map__world" id="map-world" role="img"></div>
@@ -169,7 +187,7 @@
         <p class="small"><span id="map-note"></span> <span data-i18n="source.who">Source: World Health Organization.</span></p>
       </section>
 
-      <section class="wrap section needs-data" aria-labelledby="table-heading">
+      <section class="wrap section needs-data" id="countries" aria-labelledby="table-heading">
         <h2 id="table-heading"></h2>
         <div class="filters">
           <label class="field">
@@ -189,7 +207,7 @@
           </table>
         </div>
         <p class="more" id="country-more" hidden>
-          <button type="button" class="text-button" id="country-toggle"></button>
+          <button type="button" class="button button--quiet" id="country-toggle"></button>
         </p>
         <p id="country-empty" class="empty" hidden>
           <span data-i18n="table.empty">No country matches your search.</span>
@@ -198,7 +216,7 @@
         <p class="small" id="country-note"></p>
       </section>
 
-      <section class="wrap section needs-data">
+      <section class="wrap section needs-data" id="about">
         <div class="pair">
           <div>
             <h2 id="about-heading"></h2>

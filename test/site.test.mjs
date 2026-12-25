@@ -55,6 +55,14 @@ test('the page carries the disclaimer and the licence, and the footer links to b
   assert.match(footer, /href="#licence"/);
 });
 
+test('links inside the page lead to something that exists', () => {
+  // A bare "#" is a placeholder that the script fills in.
+  const targets = links.map((link) => link.href).filter((href) => href.startsWith('#') && href.length > 1);
+  assert.ok(targets.length >= 6);
+  for (const target of targets) assert.match(html, new RegExp(`id="${target.slice(1)}"`), target);
+  for (const section of ['trend', 'map', 'countries', 'about']) assert.ok(targets.includes(`#${section}`), section);
+});
+
 test('links to other sites are https and cannot reach back into the page', () => {
   const outside = links.filter((link) => /^[a-z]+:/i.test(link.href));
   assert.ok(outside.length >= 5);

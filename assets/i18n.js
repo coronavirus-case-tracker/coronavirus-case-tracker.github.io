@@ -19,6 +19,11 @@ export const messages = {
     'lang.label': 'Language',
 
     'nav.donate': 'Donate',
+    'nav.label': 'On this page',
+    'nav.trend': 'Trend',
+    'nav.map': 'Map',
+    'nav.countries': 'Countries',
+    'nav.about': 'About',
 
     'tabs.label': 'Virus',
 
@@ -40,13 +45,15 @@ export const messages = {
 
     'covid.name': 'COVID-19',
     'covid.tab.unit': 'cases in the 28 days to {date}',
+    'covid.tab.trend.up': '{percent} more than the 28 days before',
+    'covid.tab.trend.down': '{percent} fewer than the 28 days before',
+    'covid.tab.trend.same': 'Same as the 28 days before',
     'covid.headline.none': 'No COVID-19 cases reported worldwide in the 28 days to {date}',
     'covid.headline_one': '{n} COVID-19 case reported worldwide in the 28 days to {date}',
     'covid.headline_other': '{n} COVID-19 cases reported worldwide in the 28 days to {date}',
     'covid.change.up': 'That is {percent} more than in the 28 days before ({previous}).',
     'covid.change.down': 'That is {percent} fewer than in the 28 days before ({previous}).',
     'covid.change.same': 'That is the same as in the 28 days before.',
-    'covid.reporting': '{reporting} of {places} countries and areas sent WHO a report in that time.',
     'covid.caveat':
       'Many countries have reduced testing and reporting, so these figures understate the real number of infections.',
     'covid.notice.old':
@@ -60,9 +67,10 @@ export const messages = {
     'covid.curve.recent.cases_other': '28 days to {date}: {n} cases',
     'covid.curve.recent.deaths_one': '28 days to {date}: {n} death',
     'covid.curve.recent.deaths_other': '28 days to {date}: {n} deaths',
-    'covid.fig.cases28': 'Cases, 28 days to {date}',
     'covid.fig.deaths28': 'Deaths, 28 days to {date}',
     'covid.fig.prev': '{n} in the 28 days before',
+    'covid.fig.reporting': 'Countries reporting',
+    'covid.fig.reporting.note': 'of {places} countries and areas sent WHO a report in these 28 days',
     'covid.fig.cases': 'Cases since 2020',
     'covid.fig.deaths': 'Deaths since 2020',
     'covid.fig.exact': '{n} reported to WHO',
@@ -171,6 +179,8 @@ export const messages = {
     'mers.about.more': 'Read the WHO fact sheet',
     'mers.name': 'MERS',
     'mers.tab.unit': 'cases in the last 90 days',
+    'mers.tab.trend_one': '{n} case in {year}',
+    'mers.tab.trend_other': '{n} cases in {year}',
     'mers.curve.what.cases': 'MERS cases',
     'mers.curve.range.all': 'Since 2012',
     'mers.table.heading': 'MERS cases by country',
@@ -324,6 +334,11 @@ export const messages = {
     'lang.label': 'Lingua',
 
     'nav.donate': 'Dona',
+    'nav.label': 'In questa pagina',
+    'nav.trend': 'Andamento',
+    'nav.map': 'Mappa',
+    'nav.countries': 'Paesi',
+    'nav.about': 'Informazioni',
 
     'tabs.label': 'Virus',
 
@@ -346,13 +361,15 @@ export const messages = {
 
     'covid.name': 'COVID-19',
     'covid.tab.unit': 'casi nei 28 giorni fino al {date}',
+    'covid.tab.trend.up': '{percent} in più dei 28 giorni precedenti',
+    'covid.tab.trend.down': '{percent} in meno dei 28 giorni precedenti',
+    'covid.tab.trend.same': 'Come nei 28 giorni precedenti',
     'covid.headline.none': 'Nessun caso di COVID-19 segnalato nel mondo nei 28 giorni fino al {date}',
     'covid.headline_one': '{n} caso di COVID-19 segnalato nel mondo nei 28 giorni fino al {date}',
     'covid.headline_other': '{n} casi di COVID-19 segnalati nel mondo nei 28 giorni fino al {date}',
     'covid.change.up': 'È il {percent} in più rispetto ai 28 giorni precedenti ({previous}).',
     'covid.change.down': 'È il {percent} in meno rispetto ai 28 giorni precedenti ({previous}).',
     'covid.change.same': 'È lo stesso numero dei 28 giorni precedenti.',
-    'covid.reporting': 'In quel periodo {reporting} paesi e aree su {places} hanno inviato dati all’OMS.',
     'covid.caveat':
       'Molti paesi hanno ridotto test e segnalazioni: questi numeri sono quindi inferiori alle infezioni reali.',
     'covid.notice.old':
@@ -366,9 +383,10 @@ export const messages = {
     'covid.curve.recent.cases_other': '28 giorni fino al {date}: {n} casi',
     'covid.curve.recent.deaths_one': '28 giorni fino al {date}: {n} decesso',
     'covid.curve.recent.deaths_other': '28 giorni fino al {date}: {n} decessi',
-    'covid.fig.cases28': 'Casi, 28 giorni fino al {date}',
     'covid.fig.deaths28': 'Decessi, 28 giorni fino al {date}',
     'covid.fig.prev': '{n} nei 28 giorni precedenti',
+    'covid.fig.reporting': 'Paesi che inviano dati',
+    'covid.fig.reporting.note': 'su {places} paesi e aree hanno inviato dati all’OMS in questi 28 giorni',
     'covid.fig.cases': 'Casi dal 2020',
     'covid.fig.deaths': 'Decessi dal 2020',
     'covid.fig.exact': '{n} segnalati all’OMS',
@@ -476,6 +494,8 @@ export const messages = {
     'mers.about.more': 'Leggi la scheda dell’OMS (in inglese)',
     'mers.name': 'MERS',
     'mers.tab.unit': 'casi negli ultimi 90 giorni',
+    'mers.tab.trend_one': '{n} caso nel {year}',
+    'mers.tab.trend_other': '{n} casi nel {year}',
     'mers.curve.what.cases': 'casi di MERS',
     'mers.curve.range.all': 'Dal 2012',
     'mers.table.heading': 'Casi di MERS per paese',

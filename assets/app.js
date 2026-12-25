@@ -171,6 +171,20 @@ const date = (iso) =>
 const number = (n) => fmt.number.format(n);
 const DASH = '—';
 
+/** Sets a heading's text, keeping "COVID-19" on one line. */
+function setHeading(node, text) {
+  const parts = text.split('COVID-19');
+  node.replaceChildren(...parts.flatMap((part, i) => (i ? [h('span', { class: 'nowrap' }, 'COVID-19'), part] : [part])));
+}
+
+/** A big total as a short number and its unit: 780 + "million". */
+function compactParts(n) {
+  const parts = fmt.compact.formatToParts(n);
+  const unit = parts.find((part) => part.type === 'compact')?.value ?? '';
+  const figure = parts.filter((part) => part.type !== 'compact').map((part) => part.value).join('').trim();
+  return { figure, unit };
+}
+
 function countryName(country) {
   if (country?.iso2 && fmt.regions) {
     try {
@@ -186,6 +200,51 @@ function countryName(country) {
 // ---------------------------------------------------------------------------
 // Virus tabs
 // ---------------------------------------------------------------------------
+
+/** Weekly cases of one virus without gaps, from the first week to the latest. */
+function weeklyCases(virus) {
+  const data = state.sets[virus];
+  if (virus === 'covid') return data.global.weekly.cases;
+  const first = Date.parse(`${data.global.firstCaseWeek}T00:00:00Z`);
+  const count = Math.round((Date.parse(`${data.latestWeek}T00:00:00Z`) - first) / WEEK) + 1;
+  const cases = new Array(count).fill(0);
+  for (const [week, n] of data.global.weekly) {
+    const i = Math.round((Date.parse(`${week}T00:00:00Z`) - first) / WEEK);
+    if (i >= 0 && i < count) cases[i] = n;
+  }
+  return cases;
+}
+
+/** A small column chart of the last 52 weeks, drawn in the text colour of its tab. */
+function sparkline(values) {
+  const recent = values.slice(-52).map((v) => Math.max(0, v));
+  const peak = Math.max(1, ...recent);
+  const height = 24;
+  let d = `M0,${height}`;
+  recent.forEach((v, i) => {
+    d += `V${(height - Math.max(v > 0 ? 1.5 : 0, (v / peak) * height)).toFixed(1)}H${(i + 1) * 2}`;
+  });
+  const svg = s('svg', { viewBox: `0 0 ${recent.length * 2} ${height}`, preserveAspectRatio: 'none', focusable: 'false' });
+  svg.append(s('path', { d: `${d}V${height}Z` }));
+  return svg;
+}
+
+function covidChange(g) {
+  if (!(g.casesPrev28 > 0)) return null;
+  const change = (g.cases28 - g.casesPrev28) / g.casesPrev28;
+  return { direction: change >= 0.005 ? 'up' : change <= -0.005 ? 'down' : 'same', percent: fmt.change.format(Math.abs(change)) };
+}
+
+function tabTrend(virus, set) {
+  if (virus === 'mers') return [tn('mers.tab.trend', set.global.casesThisYear, { year: set.year })];
+  const change = covidChange(set.global);
+  if (!change) return [];
+  const mark = { up: '▲', down: '▼', same: '' }[change.direction];
+  return [
+    mark ? h('span', { class: 'tab__mark', 'aria-hidden': 'true' }, mark) : null,
+    t(`covid.tab.trend.${change.direction}`, { percent: change.percent }),
+  ].filter(Boolean);
+}
 
 function renderTabs() {
   for (const virus of VIRUSES) {
@@ -204,6 +263,13 @@ function renderTabs() {
       : virus === 'covid'
         ? t('covid.tab.unit', { date: date(set.latestWeek) })
         : t('mers.tab.unit');
+    $('.tab__trend', tab).replaceChildren(...(set ? tabTrend(virus, set) : []));
+    $('.tab__spark', tab).replaceChildren(...(set ? [sparkline(weeklyCases(virus))] : []));
+  }
+  for (const button of $$('#virus-switch [data-virus]')) {
+    button.textContent = t(`${button.dataset.virus}.name`);
+    button.setAttribute('aria-pressed', String(button.dataset.virus === state.virus));
+    button.disabled = !state.sets[button.dataset.virus];
   }
   $('#detail').setAttribute('aria-labelledby', `tab-${state.virus}`);
 }
@@ -266,15 +332,9 @@ function renderHeadline() {
 
   if (state.virus === 'covid') {
     const to = date(data.latestWeek);
-    headline.textContent = g.cases28 > 0 ? tn('covid.headline', g.cases28, { date: to }) : t('covid.headline.none', { date: to });
-    const parts = [];
-    if (g.casesPrev28 > 0) {
-      const change = (g.cases28 - g.casesPrev28) / g.casesPrev28;
-      const key = change >= 0.005 ? 'covid.change.up' : change <= -0.005 ? 'covid.change.down' : 'covid.change.same';
-      parts.push(t(key, { percent: fmt.change.format(Math.abs(change)), previous: number(g.casesPrev28) }));
-    }
-    parts.push(t('covid.reporting', { reporting: number(g.reporting28), places: number(g.places) }));
-    sub.textContent = parts.join(' ');
+    setHeading(headline, g.cases28 > 0 ? tn('covid.headline', g.cases28, { date: to }) : t('covid.headline.none', { date: to }));
+    const change = covidChange(g);
+    sub.textContent = change ? t(`covid.change.${change.direction}`, { percent: change.percent, previous: number(g.casesPrev28) }) : '';
     note.textContent = t('covid.caveat');
     note.hidden = false;
     return;
@@ -299,22 +359,17 @@ function renderHeadline() {
 
 const curve = { width: 0, index: null };
 
-/** Weekly values without gaps, from the first week to the latest. */
+/** Weekly values of the virus being shown, from its first week to the latest. */
 function weeklySeries() {
   const data = current();
-  if (state.virus === 'covid') {
-    const { from, cases, deaths } = data.global.weekly;
-    return { first: Date.parse(`${from}T00:00:00Z`), count: cases.length, cases, deaths };
-  }
-  const first = Date.parse(`${data.global.firstCaseWeek}T00:00:00Z`);
-  const last = Date.parse(`${data.latestWeek}T00:00:00Z`);
-  const count = Math.round((last - first) / WEEK) + 1;
-  const cases = new Array(count).fill(0);
-  for (const [week, n] of data.global.weekly) {
-    const i = Math.round((Date.parse(`${week}T00:00:00Z`) - first) / WEEK);
-    if (i >= 0 && i < count) cases[i] = n;
-  }
-  return { first, count, cases, deaths: null };
+  const cases = weeklyCases(state.virus);
+  const from = state.virus === 'covid' ? data.global.weekly.from : data.global.firstCaseWeek;
+  return {
+    first: Date.parse(`${from}T00:00:00Z`),
+    count: cases.length,
+    cases,
+    deaths: state.virus === 'covid' ? data.global.weekly.deaths : null,
+  };
 }
 
 /** A round step that puts two to four gridlines under the highest value. */
@@ -331,7 +386,7 @@ function renderCurve() {
   const range = state.range[virus];
 
   // Controls.
-  $('#curve-caption').textContent = tv(`curve.caption.${measure}`);
+  setHeading($('#curve-caption'), tv(`curve.caption.${measure}`));
   $('#curve-measure').hidden = virus !== 'covid';
   $('#curve-range-all').textContent = tv('curve.range.all');
   for (const button of $$('[data-measure]')) button.setAttribute('aria-pressed', String(button.dataset.measure === measure));
@@ -522,10 +577,10 @@ function figures() {
   if (state.virus === 'covid') {
     const to = date(data.latestWeek);
     return [
-      { label: t('covid.fig.cases28', { date: to }), value: number(g.cases28), note: [t('covid.fig.prev', { n: number(g.casesPrev28) })] },
       { label: t('covid.fig.deaths28', { date: to }), value: number(g.deaths28), note: [t('covid.fig.prev', { n: number(g.deathsPrev28) })] },
-      { label: t('covid.fig.cases'), value: fmt.compact.format(g.cases), note: [t('covid.fig.exact', { n: number(g.cases) })] },
-      { label: t('covid.fig.deaths'), value: fmt.compact.format(g.deaths), note: [t('covid.fig.exact', { n: number(g.deaths) })] },
+      { label: t('covid.fig.reporting'), value: number(g.reporting28), note: [t('covid.fig.reporting.note', { places: number(g.places) })] },
+      { label: t('covid.fig.cases'), ...compactParts(g.cases), note: [t('covid.fig.exact', { n: number(g.cases) })] },
+      { label: t('covid.fig.deaths'), ...compactParts(g.deaths), note: [t('covid.fig.exact', { n: number(g.deaths) })] },
     ];
   }
 
@@ -561,7 +616,7 @@ function renderFigures() {
     ...figures().map((figure) =>
       h('div', {},
         h('dt', {}, figure.label),
-        h('dd', {}, figure.value),
+        h('dd', {}, figure.value ?? figure.figure, figure.unit ? h('span', { class: 'figures__unit' }, ` ${figure.unit}`) : null),
         h('dd', { class: 'figures__note' }, ...figure.note),
       ),
     ),
@@ -693,9 +748,18 @@ function drawMap(host, viewBox, tip, frame) {
   const marks = s('g');
   svg.append(land, marks);
 
+  // Hovering shows a country's figures; so does a tap, which stays until the next tap.
   const listen = (node, country) => {
-    node.addEventListener('pointermove', (event) => mapTip(tip, frame, country, event));
-    node.addEventListener('pointerleave', () => mapTip(tip, frame, null));
+    node.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'touch') mapTip(tip, frame, country, event);
+    });
+    node.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'touch') mapTip(tip, frame, null);
+    });
+    node.addEventListener('click', (event) => {
+      mapTip(tip, frame, country, event);
+      event.stopPropagation();
+    });
   };
 
   for (const [id, d] of world.shapes) {
@@ -741,7 +805,7 @@ let redrawMarks = [];
 
 function renderMap() {
   const { world, virus } = state;
-  const section = $('#map-section');
+  const section = $('#map');
   if (!world) {
     section.hidden = true;
     return;
@@ -752,7 +816,7 @@ function renderMap() {
   const tip = $('#map-tip');
   const to = date(data.latestWeek);
 
-  $('#map-heading').textContent = tv('map.heading');
+  setHeading($('#map-heading'), tv('map.heading'));
   $('#map-legend-title').textContent = tv('map.legend', { date: to });
   $('#map-legend').replaceChildren(
     ...[5, 4, 3, 2, 1, 0].map((step) => h('li', {}, h('span', { class: `swatch b${step}` }), h('span', {}, tv(`map.bin.${step}`)))),
@@ -821,7 +885,7 @@ function renderTable() {
     column.type === 'name' ? countryName(c) : column.key === 'region' ? region(c) : c[column.key] ?? null;
   const classes = (column, extra) => [column.type === 'count' ? 'num' : column.type === 'date' ? 'date' : null, column.class, extra].filter(Boolean).join(' ') || null;
 
-  $('#table-heading').textContent = tv('table.heading');
+  setHeading($('#table-heading'), tv('table.heading'));
   $('#country-recent-label').textContent = tv('table.recentOnly');
 
   $('#country-head').replaceChildren(
@@ -922,7 +986,7 @@ function renderTable() {
 const localised = (value) => (value && typeof value === 'object' ? value[state.lang] || value[DEFAULT_LANGUAGE] || '' : value || '');
 
 function renderAbout() {
-  $('#about-heading').textContent = tv('about.heading');
+  setHeading($('#about-heading'), tv('about.heading'));
   $('#about-body').replaceChildren(...[1, 2, 3, 4, 5, 6].map((n) => h('p', {}, tv(`about.${n}`))));
   const more = $('#about-more');
   more.textContent = tv('about.more');
@@ -1056,8 +1120,8 @@ async function start() {
       if (document.body.classList.contains('has-error')) showLoadError();
     });
   }
-  for (const tab of $$('[data-virus]')) {
-    tab.addEventListener('click', () => selectVirus(tab.dataset.virus));
+  for (const button of $$('[data-virus]')) button.addEventListener('click', () => selectVirus(button.dataset.virus));
+  for (const tab of $$('.tab')) {
     tab.addEventListener('keydown', (event) => {
       const moves = { ArrowLeft: -1, ArrowRight: 1, Home: -VIRUSES.length, End: VIRUSES.length };
       if (!(event.key in moves)) return;
@@ -1126,6 +1190,43 @@ async function start() {
     if (Math.floor($('#curve').clientWidth) !== curve.width) renderCurve();
     for (const redraw of redrawMarks) redraw();
   }).observe($('#main'));
+
+  document.addEventListener('click', () => {
+    $('#map-tip').hidden = true;
+  });
+  watchScroll();
+}
+
+/**
+ * Keeps the bar under the header useful while scrolling: it marks the section
+ * being read, and offers the virus switch once the tabs are out of sight.
+ */
+function watchScroll() {
+  if (!('IntersectionObserver' in window)) {
+    $('#virus-switch').hidden = false;
+    return;
+  }
+  new IntersectionObserver(([entry]) => {
+    $('#virus-switch').hidden = entry.isIntersecting;
+  }).observe($('#tabs'));
+
+  const links = new Map($$('#subnav-links a').map((link) => [link.getAttribute('href').slice(1), link]));
+  const visible = new Set();
+  const spy = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target.id);
+      else visible.delete(entry.target.id);
+    }
+    const active = [...links.keys()].find((id) => visible.has(id));
+    for (const [id, link] of links) {
+      if (id === active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-25% 0px -60% 0px' });
+  for (const id of links.keys()) {
+    const section = document.getElementById(id);
+    if (section) spy.observe(section);
+  }
 }
 
 start();
