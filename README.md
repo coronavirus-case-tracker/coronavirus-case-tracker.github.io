@@ -33,6 +33,8 @@ The build also writes:
 
 Two things only the owner of the site can do, and they matter most for a new site: add it to [Google Search Console](https://search.google.com/search-console) and to [Bing Webmaster Tools](https://www.bing.com/webmasters), and submit `sitemap.xml` in both.
 
+Both ask you to prove the site is yours by publishing a small file they give you. Put that file in `public/`: everything in that folder is published at the root of the site as it is.
+
 ## Set up donations
 
 Edit `site.config.json`:
@@ -116,6 +118,7 @@ data/covid.json       the published data (written by the workflow)
 data/mers.json
 scripts/              update script, its sources and checks; site assembly and local server
 test/                 tests and recorded responses
+public/               files published as they are at the root of the site (ownership checks for search engines)
 .github/workflows/    schedule, checks and publishing
 LICENSE.txt           MIT licence for the software and the text written for it
 NOTICE.md             terms of the WHO and ECDC data and of the map and typeface

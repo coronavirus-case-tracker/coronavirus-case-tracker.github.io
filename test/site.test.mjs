@@ -108,6 +108,8 @@ test('the assembled site contains every local file its pages link to', async () 
     }
     assert.equal(readFileSync(join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nAllow: /\n\nSitemap: https://some-org.github.io/sitemap.xml\n');
     for (const file of ['sitemap.xml', 'llms.txt']) assert.ok(existsSync(join(out, file)), file);
+    // Files in public/ are published unchanged at the root.
+    assert.equal(readFileSync(join(out, 'BingSiteAuth.xml'), 'utf8'), read('public/BingSiteAuth.xml'));
     // The IndexNow key is published as a file named after it, and kept out of the public config.
     const { indexNowKey } = JSON.parse(read('site.config.json'));
     assert.equal(readFileSync(join(out, `${indexNowKey}.txt`), 'utf8'), indexNowKey);

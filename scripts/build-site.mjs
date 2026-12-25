@@ -304,6 +304,11 @@ export async function build(out, { repository = process.env.GITHUB_REPOSITORY, l
 
   await rm(out, { recursive: true, force: true });
   await mkdir(join(out, 'data'), { recursive: true });
+  // Files in public/ go to the root of the site as they are, for example the
+  // files search engines ask for to confirm who owns the site.
+  await cp(join(root, 'public'), out, { recursive: true }).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+  });
   await cp(join(root, 'assets'), join(out, 'assets'), { recursive: true });
   for (const virus of VIRUSES) await cp(join(root, 'data', `${virus}.json`), join(out, 'data', `${virus}.json`));
   await cp(join(root, 'LICENSE.txt'), join(out, 'LICENSE.txt'));
