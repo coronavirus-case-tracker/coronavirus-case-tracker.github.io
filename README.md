@@ -78,6 +78,27 @@ The two viruses are updated independently. If one cannot be read or fails its ch
 
 When a run fails, in whole or for one virus, the workflow opens an issue in this repository and closes it again once everything updates. If a virus has not been updated for 48 hours, the page shows a notice with it.
 
+### Health endpoints
+
+Three small JSON files say whether the data is being kept up to date. They are for monitoring tools, and are rewritten every time the site is published, normally every six hours:
+
+- `/health.json`: the whole site;
+- `/health/covid.json` and `/health/mers.json`: one virus each.
+
+`status` is the first field of each:
+
+| Status | Meaning |
+| --- | --- |
+| `ok` | The last update worked and the data is current. |
+| `degraded` | The site still shows data, but the last update failed (`update-failed`) or the newest week is more than 45 days old (`data-old`). The reason is in `problems`. |
+| `down` | There is no data to show (`data-missing`). For the whole site: no virus has data. |
+
+The site as a whole is `ok` only when both viruses are. The reports for one virus also give `lastCheck` (`ok`, `failed`, or `unknown` when the site was built without running the updater), `checkedAt`, `latestWeek`, `dataAgeDays` and the codes of any `warnings`. Warnings are the notices the page shows, for example that the ECDC page could not be read; they do not change the status.
+
+A static file cannot change by itself, so each report carries `builtAt` and `validUntil`, 13 hours later: two scheduled runs and an hour, because GitHub starts scheduled runs late and sometimes skips one. If the current time is past `validUntil`, the updater has stopped and the status no longer holds.
+
+To be warned when something breaks, point an uptime monitor at `/health.json` and have it look for the exact text `"status": "ok"`, which appears only when all is well. That catches a site that is unreachable and an update that failed. Catching an updater that has stopped altogether takes a monitor that can compare `validUntil` with the current time. GitHub Pages keeps files for up to ten minutes, so a report can be that much behind.
+
 ### Limits worth knowing
 
 - WHO refreshes its data about once a week, and its COVID-19 figures run two to three weeks behind. Checking every six hours does not make the figures newer than WHO's.
@@ -116,7 +137,7 @@ assets/world.json     pre-projected country outlines (built by scripts/build-map
 site.config.json      donation details, institutional links, who runs the site
 data/covid.json       the published data (written by the workflow)
 data/mers.json
-scripts/              update script, its sources and checks; site assembly and local server
+scripts/              update script, its sources and checks; health reports; site assembly and local server
 test/                 tests and recorded responses
 public/               files published as they are at the root of the site (ownership checks for search engines)
 .github/workflows/    schedule, checks and publishing

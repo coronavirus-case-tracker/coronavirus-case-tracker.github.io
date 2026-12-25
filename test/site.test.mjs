@@ -88,7 +88,15 @@ test('the assembled site contains every local file its pages link to', async () 
   const out = join(root, `.site-check-${process.pid}`);
   try {
     await run(process.execPath, [join(root, 'scripts/build-site.mjs'), out], {
-      env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_OUTPUT: '', GITHUB_REPOSITORY: 'some-org/some-org.github.io' },
+      env: {
+        ...process.env,
+        GITHUB_ACTIONS: '',
+        GITHUB_OUTPUT: '',
+        GITHUB_REPOSITORY: 'some-org/some-org.github.io',
+        GITHUB_SHA: '0123456789abcdef0123456789abcdef01234567',
+        // As if the updater had just run and could not refresh MERS.
+        UPDATE_FAILED: 'mers',
+      },
     });
     for (const page of ['', 'mers/', 'it/', 'it/mers/']) {
       const built = readFileSync(join(out, page, 'index.html'), 'utf8');
@@ -108,6 +116,23 @@ test('the assembled site contains every local file its pages link to', async () 
     }
     assert.equal(readFileSync(join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nAllow: /\n\nSitemap: https://some-org.github.io/sitemap.xml\n');
     for (const file of ['sitemap.xml', 'llms.txt']) assert.ok(existsSync(join(out, file)), file);
+    // Health reports: one for the site, one per virus, at the addresses the first one gives.
+    const health = JSON.parse(readFileSync(join(out, 'health.json'), 'utf8'));
+    assert.equal(health.status, 'degraded');
+    assert.equal(health.commit, '0123456');
+    assert.equal(health.version, JSON.parse(read('package.json')).version);
+    assert.deepEqual(Object.keys(health.datasets), ['covid', 'mers']);
+    assert.ok(Date.parse(health.validUntil) > Date.parse(health.builtAt));
+    for (const [virus, address] of Object.entries(health.details)) {
+      assert.equal(address, `https://some-org.github.io/health/${virus}.json`);
+      const report = JSON.parse(readFileSync(join(out, 'health', `${virus}.json`), 'utf8'));
+      assert.equal(report.dataset, virus);
+      assert.equal(report.status, health.datasets[virus]);
+      assert.equal(report.lastCheck, virus === 'mers' ? 'failed' : 'ok');
+      assert.equal(report.checkedAt, JSON.parse(read(`data/${virus}.json`)).checkedAt);
+    }
+    assert.equal(health.datasets.mers, 'degraded');
+    assert.match(readFileSync(join(out, 'llms.txt'), 'utf8'), /\(https:\/\/some-org\.github\.io\/health\.json\)/);
     // Files in public/ are published unchanged at the root.
     assert.equal(readFileSync(join(out, 'BingSiteAuth.xml'), 'utf8'), read('public/BingSiteAuth.xml'));
     // The IndexNow key is published as a file named after it, and kept out of the public config.

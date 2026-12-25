@@ -9,6 +9,10 @@
 // engines and AI assistants that do not run scripts still read real content.
 // The same script then takes over in the browser.
 //
+// It also writes the health reports (health.json and one per virus), which say
+// whether the last update worked and how old the data is. When the updater ran
+// before this script, UPDATE_FAILED names the viruses it could not refresh.
+//
 // Two addresses depend on where the project lives: the site's own address and
 // the link to its source code. Neither is written in the source. In site.config.json:
 //   "siteUrl":    "auto" = the GitHub Pages address of this repository,
@@ -23,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { LANGUAGES, DEFAULT_LANGUAGE } from '../assets/i18n.js';
 import { createText } from '../assets/format.js';
 import { headline, answers, pagePath, FACT_SHEETS } from '../assets/content.js';
+import { siteHealth, serialiseHealth, updaterResult } from './lib/health.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const VIRUSES = ['covid', 'mers'];
@@ -284,6 +289,7 @@ ${answers(sets, T).map(({ q, a }) => `- ${q} ${a}`).join('\n')}
 
 - [COVID-19 data, JSON](${siteUrl}data/covid.json): weekly cases and deaths worldwide since 2020; totals and the latest 28 days per country
 - [MERS data, JSON](${siteUrl}data/mers.json): weekly cases worldwide since 2012; totals per country; risk levels
+- [Status, JSON](${siteUrl}health.json): whether the latest update worked, when the figures were last checked and how old they are
 
 ## Source and terms
 
@@ -292,7 +298,10 @@ The figures are the World Health Organization's, from its COVID-19 dashboard (ht
 }
 
 /** Builds the site into `out`. */
-export async function build(out, { repository = process.env.GITHUB_REPOSITORY, log = console.log } = {}) {
+export async function build(
+  out,
+  { repository = process.env.GITHUB_REPOSITORY, log = console.log, now = new Date(), failed = updaterResult() } = {},
+) {
   if (out === root || !out.startsWith(root)) throw new Error('Output directory must be inside the project');
   const read = async (file) => JSON.parse(await readFile(join(root, file), 'utf8'));
   const config = await read('site.config.json');
@@ -322,6 +331,19 @@ export async function build(out, { repository = process.env.GITHUB_REPOSITORY, l
     await writeFile(join(out, page.path, 'index.html'), renderPage(template, page, context));
   }
 
+  // For monitoring tools: is the data being kept up to date?
+  const { version } = await read('package.json');
+  const health = siteHealth(sets, {
+    now,
+    failed,
+    version,
+    commit: process.env.GITHUB_SHA?.slice(0, 7),
+    address: addresses.siteUrl || base,
+  });
+  await mkdir(join(out, 'health'), { recursive: true });
+  await writeFile(join(out, 'health.json'), serialiseHealth(health.site));
+  for (const virus of VIRUSES) await writeFile(join(out, 'health', `${virus}.json`), serialiseHealth(health.datasets[virus]));
+
   // For search engines and AI assistants.
   const key = /^[a-f0-9]{8,128}$/.test(indexNowKey ?? '') ? indexNowKey : '';
   if (addresses.siteUrl) {
@@ -335,6 +357,7 @@ export async function build(out, { repository = process.env.GITHUB_REPOSITORY, l
 
   log(`Site assembled in ${out}: ${PAGES.length} pages`);
   log(`Address: ${addresses.siteUrl || '(not set)'}`);
+  log(`Health: ${health.site.status} (${VIRUSES.map((virus) => `${virus} ${health.datasets[virus].status}`).join(', ')})`);
   log(`Source link: ${addresses.repository || '(none)'}`);
   return { out, ...addresses };
 }
