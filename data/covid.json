@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "notice": "Unofficial copy made automatically by Coronavirus Tracker. It can be late, incomplete or wrong: check the official sources, which prevail. Not medical advice.",
-  "checkedAt": "2027-01-02T11:29:50Z",
+  "checkedAt": "2027-01-02T12:50:58Z",
   "year": 2026,
   "latestWeek": "2026-12-13",
   "recentWeeks": 26,
@@ -88,7 +88,8 @@
       "casesPrev28": 37556,
       "deaths28": 87,
       "deathsPrev28": 64,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2155, 1674, 1678, 1455, 1183, 1040, 942, 977, 1146, 1156, 1167, 1092, 1078, 1035, 1024, 1039, 1444, 1706, 2761, 3682, 8551, 22562, 37732, 49175, 55198, 30108]
     },
     {
       "m49": "826",
@@ -102,7 +103,8 @@
       "casesPrev28": 10744,
       "deaths28": null,
       "deathsPrev28": 12,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [137, 87, 99, 143, 124, 180, 250, 334, 395, 460, 622, 760, 1118, 1563, 1933, 2447, 2688, 2789, 2728, 2645, 2528, 2843, 3455, 3866, 4024, 2879]
     },
     {
       "m49": "764",
@@ -116,7 +118,8 @@
       "casesPrev28": 13954,
       "deaths28": 4,
       "deathsPrev28": 4,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2024, 2870, 3904, 6073, 7905, 9844, 9625, 12070, 14070, 17441, 22131, 22903, 18532, 13654, 10033, 7945, 7127, 5147, 3902, 3538, 2576, 3938, 3266, 2782, 2273, 1520]
     },
     {
       "m49": "616",
@@ -130,7 +133,8 @@
       "casesPrev28": 1490,
       "deaths28": 6,
       "deathsPrev28": 4,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [4, 13, 10, 9, 13, 16, 16, 20, 29, 36, 43, 71, 102, 124, 186, 214, 193, 211, 249, 302, 431, 508, 908, 1334, 2529, 3779]
     },
     {
       "m49": "300",
@@ -144,7 +148,8 @@
       "casesPrev28": 8180,
       "deaths28": 21,
       "deathsPrev28": 16,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [78, 100, 79, 66, 106, 126, 171, 222, 201, 268, 300, 397, 428, 527, 725, 943, 1322, 1437, 1793, 1699, 2087, 2601, 2789, 2580, 2629, null]
     },
     {
       "m49": "250",
@@ -158,7 +163,8 @@
       "casesPrev28": 3502,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [43, 55, 41, 52, 36, 59, 55, 81, 96, 106, 171, 218, 285, 369, 573, 574, 661, 729, 723, 807, 900, 1072, 1225, 1328, 1591, null]
     },
     {
       "m49": "578",
@@ -172,7 +178,8 @@
       "casesPrev28": 1261,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [15, 10, 14, 23, 22, 31, 44, 63, 72, 83, 88, 119, 100, 88, 129, 128, 152, 166, 232, 260, 303, 466, 588, 829, 1206, 1284]
     },
     {
       "m49": "440",
@@ -186,7 +193,8 @@
       "casesPrev28": 846,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [null, null, null, null, null, null, null, null, 1, null, null, null, null, 1, 1, 113, 154, 145, 185, 203, 178, 280, 411, 660, 1089, 1662]
     },
     {
       "m49": "756",
@@ -200,7 +208,8 @@
       "casesPrev28": 1028,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 426, 602, null, 703, 977, 1338]
     },
     {
       "m49": "056",
@@ -214,7 +223,8 @@
       "casesPrev28": 1469,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [27, 10, 7, 11, 12, 6, 19, 23, 31, 32, 52, 73, 83, 150, 155, 213, 222, 240, 307, 348, 399, 415, 619, 644, 850, 576]
     },
     {
       "m49": "752",
@@ -228,7 +238,8 @@
       "casesPrev28": 688,
       "deaths28": 88,
       "deathsPrev28": 33,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [15, 15, 7, 14, 21, 19, 17, 30, 28, 31, 47, 56, 51, 59, 62, 81, 120, 85, 121, 133, 176, 258, 331, 475, 690, 929]
     },
     {
       "m49": "528",
@@ -242,7 +253,8 @@
       "casesPrev28": 847,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [4, 7, 6, 5, 8, 7, 9, 9, 17, 14, 32, 41, 34, 45, 59, 79, 93, 118, 140, 166, 220, 321, 414, 424, 638, 716]
     },
     {
       "m49": "642",
@@ -256,7 +268,8 @@
       "casesPrev28": 833,
       "deaths28": 4,
       "deathsPrev28": 8,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 3, 4, 5, 6, 7, 6, 6, 13, 12, 17, 36, 38, 79, 125, 128, 193, 178, 182, 202, 179, 270, 316, 365, 474, 733]
     },
     {
       "m49": "032",
@@ -270,7 +283,8 @@
       "casesPrev28": 811,
       "deaths28": 21,
       "deathsPrev28": 7,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [31, 19, 29, 39, 33, 29, 21, 25, 31, 52, 43, 50, 53, 59, 78, 56, 64, 95, 130, 209, 239, 233, 377, 410, 395, 356]
     },
     {
       "m49": "703",
@@ -284,7 +298,8 @@
       "casesPrev28": 373,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [1, 6, 8, 7, 2, 1, 5, 7, 5, 10, 10, 8, 15, 14, 33, 21, 33, 62, 55, 67, 80, 171, 256, 293, 421, 472]
     },
     {
       "m49": "208",
@@ -298,7 +313,8 @@
       "casesPrev28": 398,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [4, 9, 7, 7, 7, 8, 11, 13, 15, 16, 20, 28, 33, 34, 34, 42, 59, 56, 72, 99, 88, 139, 174, 235, 372, 457]
     },
     {
       "m49": "442",
@@ -312,7 +328,8 @@
       "casesPrev28": 430,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 1, 2, 3, 6, 6, 4, 9, 5, 18, 10, 23, 35, 78, 100, 138, 120, 117, 91, 83, 118, 138, 157, 162, 275, 397]
     },
     {
       "m49": "724",
@@ -326,7 +343,8 @@
       "casesPrev28": 1377,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 435, 510, 428, 418, 388, 295, 276, 241, 174, 139, 112]
     },
     {
       "m49": "705",
@@ -340,7 +358,8 @@
       "casesPrev28": 132,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 2, 1, 0, 2, 2, 2, 4, 2, 7, 8, 7, 6, 17, 12, 26, 13, 14, 43, 62, 61, 126, 208, 264]
     },
     {
       "m49": "380",
@@ -354,7 +373,8 @@
       "casesPrev28": 243,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 33, 36, 39, 71, 97, 111, 136, 171, 232]
     },
     {
       "m49": "348",
@@ -368,7 +388,8 @@
       "casesPrev28": 146,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 1, 0, 0, 0, 1, 0, 4, 2, 2, 2, 1, 3, 10, 4, 24, 23, 32, 32, 35, 38, 41, 50, 130, 158, 236]
     },
     {
       "m49": "246",
@@ -382,7 +403,8 @@
       "casesPrev28": 220,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [5, 4, 7, 2, 7, 2, 8, 2, 7, 4, 8, 11, 17, 15, 33, 30, 33, 27, 57, 61, 36, 66, 90, 106, 149, 186]
     },
     {
       "m49": "804",
@@ -396,7 +418,8 @@
       "casesPrev28": 119,
       "deaths28": 6,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 2, 0, 3, 5, 6, null, null, 5, 3, 7, 11, 8, 6, 18, 31, 35, 33, 28, 29, 28, 34, 52, 53, 85, 122]
     },
     {
       "m49": "170",
@@ -410,7 +433,8 @@
       "casesPrev28": 297,
       "deaths28": 3,
       "deathsPrev28": 1,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [121, 112, 145, 166, 153, 178, 156, 163, 183, 154, 125, 152, 106, 86, 111, 83, 70, 65, 74, 67, 76, 80, 74, 74, 67, 80]
     },
     {
       "m49": "203",
@@ -424,7 +448,8 @@
       "casesPrev28": 83,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [17, 22, 22, 17, 25, 25, 38, 31, 37, 1, 1, null, null, 5, 5, 5, 13, 21, 7, 25, 20, 31, 51, 47, 102, 77]
     },
     {
       "m49": "233",
@@ -438,7 +463,8 @@
       "casesPrev28": 35,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [1, 1, null, 3, 4, 8, 5, 4, null, 2, 4, 3, 10, 6, 4, 11, 9, 6, 9, 5, 10, 11, 35, 28, 99, 80]
     },
     {
       "m49": "620",
@@ -452,7 +478,8 @@
       "casesPrev28": 513,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [13, 16, 5, 16, 16, 27, 37, 45, 46, 52, 81, 120, 102, 143, 156, 210, 213, 197, 171, 140, 113, 89, 86, 55, 40, 37]
     },
     {
       "m49": "604",
@@ -466,7 +493,8 @@
       "casesPrev28": 111,
       "deaths28": 2,
       "deathsPrev28": 1,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 1, 2, 4, 4, 3, 2, 4, 3, 2, 1, 2, 2, 2, 5, 8, 5, 7, 21, 13, 28, 49, 58, 61, 51, 32]
     },
     {
       "m49": "372",
@@ -480,7 +508,8 @@
       "casesPrev28": 121,
       "deaths28": 9,
       "deathsPrev28": 17,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 1, 2, 12, 8, 5, 4, 12, 19, 6, 23, 24, 35, 27, 23, 27, 30, 26, 38, 37, 23, 48, 33]
     },
     {
       "m49": "196",
@@ -494,7 +523,8 @@
       "casesPrev28": 110,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [2, 4, 1, 3, 6, null, 12, 13, 5, 13, 14, 19, 20, 32, 29, 25, 16, 22, 21, 16, 33, 40, 51, 33, 43, null]
     },
     {
       "m49": "470",
@@ -508,7 +538,8 @@
       "casesPrev28": 134,
       "deaths28": 6,
       "deathsPrev28": 6,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [7, 8, 3, 6, 14, 19, 19, 53, 46, 46, 48, 68, 57, 82, 65, 51, 53, 43, 41, 26, 32, 35, 24, 13, 17, 24]
     },
     {
       "m49": "040",
@@ -522,7 +553,8 @@
       "casesPrev28": 14,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 1, 0, 0, 1, 0, 1, 2, 0, 0, 0, 1, 4, 8, 10, 4, 2, 2, 2, 5, 5, 10, 18, 22, 27]
     },
     {
       "m49": "858",
@@ -536,7 +568,8 @@
       "casesPrev28": 37,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 1, 4, 5, 1, 3, 4, 3, 4, 1, 2, 3, 0, 0, 0, 1, 0, 0, 1, 2, 16, 18, 15, 15, 22, 21]
     },
     {
       "m49": "188",
@@ -550,7 +583,8 @@
       "casesPrev28": 130,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [88, 86, 106, 106, 96, 104, 115, 134, 107, 128, 99, 80, 94, 71, 65, 47, 63, 48, 48, 36, 24, 22, 30, 19, 15, 0]
     },
     {
       "m49": "152",
@@ -564,7 +598,8 @@
       "casesPrev28": 24,
       "deaths28": 2,
       "deathsPrev28": 3,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 2, 0, 1, 1, 2, 2, 2, 4, 4, 1, 7, 12, 12, 16, 12, 20]
     },
     {
       "m49": "352",
@@ -578,7 +613,8 @@
       "casesPrev28": 75,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [0, 1, 0, 1, 6, 1, 3, 1, 7, 4, 3, 4, 6, 3, 8, 7, 11, 12, 6, 12, 32, 25, 22, 14, 13, null]
     },
     {
       "m49": "484",
@@ -592,7 +628,8 @@
       "casesPrev28": 110,
       "deaths28": 2,
       "deathsPrev28": 8,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [80, 138, 155, 239, 245, 227, 211, 218, 174, 161, 130, 120, 138, 114, 98, 93, 62, 27, 41, 26, 27, 16, 15, 12, 5, 10]
     },
     {
       "m49": "376",
@@ -606,7 +643,8 @@
       "casesPrev28": 61,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-11-29"
+      "lastReport": "2026-11-29",
+      "weekly": [2, 3, 0, 1, 4, 2, 2, 2, 1, 5, 4, 2, 6, 1, 18, 8, 13, 13, 11, 21, 16, 13, 12, 21, null, null]
     },
     {
       "m49": "051",
@@ -620,7 +658,8 @@
       "casesPrev28": 19,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 4, 0, 2, 3, 0, 5, 2, 3, 9, 9, 9, 4, null]
     },
     {
       "m49": "498",
@@ -634,7 +673,8 @@
       "casesPrev28": 10,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0, 1, 2, 0, 1, 0, 2, 3, 2, 3, 2, 4, 7, 4, 6]
     },
     {
       "m49": "068",
@@ -648,7 +688,8 @@
       "casesPrev28": 8,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 3, 0, 3, 1, 4, 10, 7, 0, null]
     },
     {
       "m49": "438",
@@ -662,7 +703,8 @@
       "casesPrev28": 1,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 5, 7]
     },
     {
       "m49": "591",
@@ -676,7 +718,8 @@
       "casesPrev28": 10,
       "deaths28": null,
       "deathsPrev28": 1,
-      "lastReport": "2026-11-29"
+      "lastReport": "2026-11-29",
+      "weekly": [11, 12, 5, 11, 4, 7, 6, 6, 5, 6, 5, 3, 5, 4, 3, 7, 3, 3, 2, 6, 2, 0, 2, 9, null, null]
     },
     {
       "m49": "191",
@@ -690,7 +733,8 @@
       "casesPrev28": 3,
       "deaths28": null,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [7, 4, null, null, null, null, null, null, null, null, null, null, null, null, null, 0, 2, 1, 1, 2, 0, 0, 1, 1, 3, 4]
     },
     {
       "m49": "052",
@@ -704,7 +748,8 @@
       "casesPrev28": 10,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 1, 1, 2, 2, 1, 2, 9, 27, 40, 44, 19, 24, 9, 12, 4, 7, 2, 1, 3, 3, 3, 8, 0, 0, 0]
     },
     {
       "m49": "558",
@@ -718,7 +763,8 @@
       "casesPrev28": 17,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [4, 11, 9, 17, 24, 21, 35, 57, 67, 114, 67, 62, 50, 17, 27, 15, 12, 17, 2, 4, 10, 1, 3, 1, 2, 0]
     },
     {
       "m49": "340",
@@ -732,7 +778,8 @@
       "casesPrev28": 7,
       "deaths28": 1,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [5, 12, 6, 18, 18, 14, 16, 6, 11, 7, 4, 3, 3, 2, 5, 4, 2, 5, 1, 0, 4, 2, 1, 0, 3, 1]
     },
     {
       "m49": "222",
@@ -746,7 +793,8 @@
       "casesPrev28": 5,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [1, 0, 2, 2, 8, 8, 18, 5, 18, 9, 9, 7, 8, 1, 7, 3, 1, 5, 1, 2, 0, 2, 4, 0, 1, 0]
     },
     {
       "m49": "388",
@@ -760,7 +808,8 @@
       "casesPrev28": 6,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [4, 1, 0, 2, 6, 3, 0, 0, 4, 0, 0, 4, 0, 6, 0, 5, 0, 0, 2, 3, 0, 1, 0, 1, 0, 4]
     },
     {
       "m49": "192",
@@ -774,7 +823,8 @@
       "casesPrev28": 20,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 6, 2, 3, 3, 7, 5, 3, 5, 0, 2, 2, null]
     },
     {
       "m49": "428",
@@ -788,7 +838,8 @@
       "casesPrev28": 2,
       "deaths28": 5,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 1, 1, 1, 0, 1, 0]
     },
     {
       "m49": "796",
@@ -802,7 +853,8 @@
       "casesPrev28": 3,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 3, 0, 0, 4, 0, 0, 0, 2, 1, 1, 0, 1, 0]
     },
     {
       "m49": "688",
@@ -816,7 +868,8 @@
       "casesPrev28": 11,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-11-22"
+      "lastReport": "2026-11-22",
+      "weekly": [0, 0, 0, 0, 0, null, 0, 0, 0, 0, null, 0, 0, 0, 0, 0, 0, 0, 0, 9, 2, 0, 1, null, null, null]
     },
     {
       "m49": "328",
@@ -830,7 +883,8 @@
       "casesPrev28": 1,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [53, 65, 67, 29, 23, 6, 7, 7, 5, 2, 13, 18, 3, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
     },
     {
       "m49": "084",
@@ -844,7 +898,8 @@
       "casesPrev28": 0,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 2, 1, 1, 1, 3, 0, 0, 3, 3, 3, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]
     },
     {
       "m49": "662",
@@ -858,7 +913,8 @@
       "casesPrev28": 1,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0]
     },
     {
       "m49": "156",
@@ -872,7 +928,8 @@
       "casesPrev28": 0,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     {
       "m49": "276",
@@ -886,7 +943,8 @@
       "casesPrev28": 0,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     {
       "m49": "320",
@@ -900,7 +958,8 @@
       "casesPrev28": 1,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [28, 55, 73, 80, 86, 130, 147, 114, 55, 53, 33, 30, 15, 15, 8, 18, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
     },
     {
       "m49": "862",
@@ -914,7 +973,8 @@
       "casesPrev28": 0,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [0, 0, 0, 3, 6, 10, 10, 7, 6, 2, 2, 10, 1, 3, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     {
       "m49": "008",
@@ -928,7 +988,8 @@
       "casesPrev28": 4,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-11-22"
+      "lastReport": "2026-11-22",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, null, null, null]
     },
     {
       "m49": "740",
@@ -942,7 +1003,8 @@
       "casesPrev28": 0,
       "deaths28": 0,
       "deathsPrev28": 0,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [2, 4, 2, 0, 7, 3, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     {
       "m49": "332",
@@ -956,7 +1018,8 @@
       "casesPrev28": 0,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-13"
+      "lastReport": "2026-12-13",
+      "weekly": [6, 11, 1, 10, 7, 2, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     {
       "m49": "762",
@@ -970,7 +1033,8 @@
       "casesPrev28": 0,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-12-06"
+      "lastReport": "2026-12-06",
+      "weekly": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0, 0, 0, 0, 0, 0, 0, 0, 0, null]
     },
     {
       "m49": "840",
@@ -1362,7 +1426,8 @@
       "casesPrev28": null,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-07-19"
+      "lastReport": "2026-07-19",
+      "weekly": [20, 12, 10, 7, 8, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
     },
     {
       "m49": "784",
@@ -2230,7 +2295,8 @@
       "casesPrev28": 2,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-11-08"
+      "lastReport": "2026-11-08",
+      "weekly": [4, null, null, 2, 2, 4, 24, 19, 15, 4, 6, 10, 2, 1, null, 16, 7, 1, 1, null, 1, null, null, null, null, null]
     },
     {
       "m49": "760",
@@ -2776,7 +2842,8 @@
       "casesPrev28": null,
       "deaths28": null,
       "deathsPrev28": null,
-      "lastReport": "2026-08-23"
+      "lastReport": "2026-08-23",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
     },
     {
       "m49": "262",
