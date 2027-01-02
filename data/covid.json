@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "notice": "Unofficial copy made automatically by Coronavirus Tracker. It can be late, incomplete or wrong: check the official sources, which prevail. Not medical advice.",
-  "checkedAt": "2026-12-28T22:34:03Z",
+  "checkedAt": "2027-01-02T11:29:50Z",
   "year": 2026,
   "latestWeek": "2026-12-13",
   "recentWeeks": 26,
@@ -13,7 +13,7 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "termsUrl": "https://data.who.int/redirect-pages/footer/learn-more/terms-and-conditions",
       "changes": "Weekly counts and cumulative totals are as published by WHO. The 28-day sums, yearly figures, peak weeks, the number of places reporting and the cases not assigned to a place are calculated by Coronavirus Tracker. WHO does not endorse this file.",
-      "updated": "2026-12-28T15:50:11.200Z"
+      "updated": "2026-12-29T14:34:42.070Z"
     }
   },
   "global": {

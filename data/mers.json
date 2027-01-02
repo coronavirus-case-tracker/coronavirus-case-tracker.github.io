@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "notice": "Unofficial copy made automatically by Coronavirus Tracker. It can be late, incomplete or wrong: check the official sources, which prevail. Not medical advice.",
-  "checkedAt": "2026-12-28T22:34:03Z",
+  "checkedAt": "2027-01-02T11:29:50Z",
   "year": 2026,
   "latestWeek": "2026-12-27",
   "sources": {
@@ -19,12 +19,12 @@
     "cases": 2649,
     "deaths": {
       "value": 967,
-      "reportedCases": 2649,
+      "reportedCases": 2650,
       "asOf": "2026-12-20",
       "source": {
         "title": "Middle East respiratory syndrome (MERS) - China",
-        "published": "2026-12-20T16:27:18.000Z",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON638"
+        "published": "2026-12-31T03:07:38.000Z",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639"
       }
     },
     "countries": 27,
@@ -485,8 +485,8 @@
       "assessedOn": "2026-01-29",
       "source": {
         "title": "Middle East respiratory syndrome (MERS) - China",
-        "published": "2026-12-20T16:27:18.000Z",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON638"
+        "published": "2026-12-31T03:07:38.000Z",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639"
       }
     },
     "ecdc": {
@@ -1061,6 +1061,12 @@
   ],
   "bulletins": [
     {
+      "id": "2026-DON639",
+      "title": "Middle East respiratory syndrome (MERS) - China",
+      "published": "2026-12-31T03:07:38.000Z",
+      "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639"
+    },
+    {
       "id": "2026-DON638",
       "title": "Middle East respiratory syndrome (MERS) - China",
       "published": "2026-12-20T16:27:18.000Z",
@@ -1089,12 +1095,6 @@
       "title": "Middle East respiratory syndrome coronavirus - Kingdom of Saudi Arabia",
       "published": "2025-05-12T16:48:46.000Z",
       "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2025-DON569"
-    },
-    {
-      "id": "2025-DON560",
-      "title": "Middle East respiratory syndrome coronavirus - Kingdom of Saudi Arabia",
-      "published": "2025-03-13T19:00:00.000Z",
-      "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2025-DON560"
     }
   ],
   "warnings": []
