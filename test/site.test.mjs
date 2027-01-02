@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -53,6 +53,20 @@ test('the page carries the disclaimer and the licence, and the footer links to b
   const footer = html.slice(html.indexOf('<footer'));
   assert.match(footer, /href="#disclaimer"/);
   assert.match(footer, /href="#licence"/);
+});
+
+test('no test depends on the figures in the published data', () => {
+  // The workflow runs the tests before every update. A test that read data/
+  // and expected particular numbers would fail as soon as WHO published new
+  // ones, and from then on nothing would be updated or published. Figures are
+  // checked against the recorded responses in test/fixtures instead. This file
+  // is the only one that may open the published data, and only to compare it
+  // with what the build made of it.
+  const here = join(root, 'test');
+  for (const file of readdirSync(here).filter((name) => name.endsWith('.test.mjs') && name !== 'site.test.mjs')) {
+    const source = readFileSync(join(here, file), 'utf8');
+    assert.doesNotMatch(source, /(?:join\(root,\s*|read\()['"`]data\b/, `${file} reads the published data`);
+  }
 });
 
 test('while the data loads, what follows it waits below the first screen', () => {

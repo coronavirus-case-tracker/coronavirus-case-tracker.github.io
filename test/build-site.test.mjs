@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { resolveAddresses, renderPage, structuredData, sitemap, llmsTxt, PAGES } from '../scripts/build-site.mjs';
@@ -37,7 +39,26 @@ test('outside GitHub nothing is guessed', () => {
 });
 
 const template = readFileSync(join(root, 'index.html'), 'utf8');
-const sets = Object.fromEntries(['covid', 'mers'].map((virus) => [virus, JSON.parse(readFileSync(join(root, 'data', `${virus}.json`), 'utf8'))]));
+
+// The figures checked below come from the recorded responses in test/fixtures,
+// run through the update script at a fixed date. They must never be read from
+// the published data folder: every update rewrites it, and a test that depends
+// on it starts failing the day WHO publishes new numbers, which stops the
+// updates altogether because the workflow runs the tests first.
+function recordedSets() {
+  const dir = mkdtempSync(join(tmpdir(), 'tracker-sets-'));
+  try {
+    execFileSync(
+      process.execPath,
+      [join(root, 'scripts/update.mjs'), '--fixtures', join(root, 'test/fixtures'), '--out-dir', dir, '--now', '2026-12-25T12:00:00Z'],
+      { env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_OUTPUT: '' }, stdio: 'ignore' },
+    );
+    return Object.fromEntries(['covid', 'mers'].map((virus) => [virus, JSON.parse(readFileSync(join(dir, `${virus}.json`), 'utf8'))]));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const sets = recordedSets();
 const context = { siteUrl: 'https://some-org.github.io/', base: '/', sets };
 const page = (path) => PAGES.find((p) => p.path === path);
 
