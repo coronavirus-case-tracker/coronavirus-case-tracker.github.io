@@ -26,7 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES, DEFAULT_LANGUAGE } from '../assets/i18n.js';
 import { createText } from '../assets/format.js';
-import { headline, answers, support, pagePath, FACT_SHEETS } from '../assets/content.js';
+import { headline, headlineParts, answers, support, pagePath, FACT_SHEETS } from '../assets/content.js';
 import { siteHealth, serialiseHealth, updaterResult } from './lib/health.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -226,7 +226,9 @@ export function renderPage(template, page, context) {
   const set = sets[virus];
   if (set) {
     const text = headline(virus, set, T);
-    html = fill(html, 'headline', escape(text.headline));
+    // The number the sentence opens with is marked up, so the page can set it large.
+    const [figure, rest] = headlineParts(text);
+    html = fill(html, 'headline', (figure ? `<span class="headline__figure">${escape(figure)}</span> ` : '') + escape(rest));
     html = fill(html, 'subline', escape(text.sub));
     if (text.context) html = fill(html, 'lead-context', escape(text.context), { show: true });
     if (text.note) html = fill(html, 'lead-note', escape(text.note), { show: true });

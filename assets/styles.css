@@ -1,6 +1,11 @@
 /* Coronavirus Tracker
-   One typeface (Atkinson Hyperlegible Next), one data hue (teal), one signal
-   colour (amber, for "recent"). Structure comes from rules and space, not boxes. */
+   The look grows out of the logo: a deep teal field, columns in aqua, a ring in
+   amber. The top of the page is that field at full size, the "cover": header,
+   the figure of the moment set large, and the weekly curve with its newest
+   weeks in amber. Below the cover the page is light and quiet: one typeface
+   (Atkinson Hyperlegible Next), one data hue (teal), one signal colour (amber,
+   for "recent"), structure from rules and space. The footer closes on the
+   cover's field again. */
 
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
@@ -23,18 +28,33 @@
 
 :root {
   color-scheme: light;
-  --paper: #f1f3f2;
+  --paper: #f6f8f7;
   --ink: #10292e;
   --ink-2: #4a6166;
-  --rule: #c6cfcd;
+  --rule: #cbd5d3;
   --link: #0b5964;
   --recent: #b86e00;
   --recent-wash: rgba(184, 110, 0, 0.16);
+  /* The amber of the logo's ring, for buttons and marks; never for text on a light ground. */
+  --signal: #f2b13e;
+  --signal-ink: #10292e;
+  /* A warm ground for the one part of the page that asks for something. */
+  --warm: #fbf0d8;
+
+  /* The cover: the logo's field and what sits on it. The two chart colours are
+     checked for contrast and for colour-blind separation on this ground. */
+  --cover-paper: #0d2f36;
+  --cover-ink: #f1f7f6;
+  --cover-ink-2: #a8c5c4;
+  --cover-rule: #2a4c53;
+  --cover-link: #8fd6d8;
+  --cover-series: #29aeaa;
+  --cover-recent: #d58c1b;
 
   /* Sequential teal, light to dark, for 1 / 2–9 / 10–99 / 100–999 / 1,000+.
      b0 is the land with nothing to show; bz, the palest teal, is a place that
      reported and had no cases. */
-  --b0: #dfe5e3;
+  --b0: #e0e7e5;
   --bz: #bcd9d8;
   --b1: #7fb3b4;
   --b2: #519a9e;
@@ -59,6 +79,10 @@
     --link: #8fd0d6;
     --recent: #f0b34a;
     --recent-wash: rgba(240, 179, 74, 0.18);
+    --warm: #2a2412;
+    /* On a dark page the cover is the lighter, richer field. */
+    --cover-paper: #0f343c;
+    --cover-rule: #2d5159;
 
     /* The same hue, stepped for the dark surface: more cases, further from the surface */
     --b0: #1b2b2e;
@@ -170,15 +194,37 @@ a:hover {
   top: 0.5rem;
 }
 
+/* The cover: everything inside it reads the same colour names as the rest of
+   the page, with the cover's values, so tabs, switches, chart and figures
+   follow without rules of their own. */
+.cover {
+  --paper: var(--cover-paper);
+  --ink: var(--cover-ink);
+  --ink-2: var(--cover-ink-2);
+  --rule: var(--cover-rule);
+  --link: var(--cover-link);
+  --series: var(--cover-series);
+  --recent: var(--signal);
+  --b0: var(--cover-rule);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.cover--end {
+  padding-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
 /* Until the data is in, the parts that depend on it stay out of the way. */
 body:not(.is-ready) .needs-data {
   display: none;
 }
 
-/* Meanwhile the empty panel keeps a screen's height, so the sections that come
-   after it (support, terms, footer) wait below the first screen. Without this
-   they would show at the top and jump down the page once the data is drawn. */
-body:not(.is-ready):not(.has-error) #detail {
+/* Meanwhile the top of the cover keeps a screen's height, so the sections that
+   come after it (support, terms, footer) wait below the first screen. Without
+   this they would show at the top and jump down the page once the data is
+   drawn. The height sits on the part that stays where it is: a coloured block
+   that moved when the tabs appear would count, and look, like a jump. */
+body:not(.is-ready):not(.has-error) .cover--lead {
   min-height: 100vh;
 }
 
@@ -188,7 +234,7 @@ body:not(.is-ready):not(.has-error) #detail {
     display: block;
   }
 
-  body:not(.is-ready):not(.has-error) #detail {
+  body:not(.is-ready):not(.has-error) .cover--lead {
     min-height: 0;
   }
 
@@ -273,7 +319,7 @@ body:not(.is-ready):not(.has-error) #detail {
 .subnav__links a[aria-current] {
   color: var(--ink);
   font-weight: 650;
-  box-shadow: inset 0 -3px 0 var(--ink);
+  box-shadow: inset 0 -3px 0 var(--signal);
 }
 
 .subnav__virus {
@@ -354,6 +400,16 @@ body:not(.is-ready):not(.has-error) #detail {
 
 .button:hover {
   background: var(--link);
+}
+
+/* The one call to action in the header, in the logo's amber. */
+.button--signal {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.button--signal:hover {
+  background: #ffc864;
 }
 
 /* A second-rank action: same shape, outlined. */
@@ -521,7 +577,8 @@ body:not(.is-ready):not(.has-error) #detail {
 .hero {
   display: grid;
   gap: clamp(1.75rem, 4vw, 2.5rem) clamp(2rem, 5vw, 4rem);
-  margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+  /* Padding, not margin: a margin would open a strip of page colour in the cover. */
+  padding-top: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
 @media (min-width: 62rem) {
@@ -530,19 +587,28 @@ body:not(.is-ready):not(.has-error) #detail {
     align-items: start;
   }
 
-  /* In half the width the headline steps down a size, to stay within four lines. */
-  .hero h1 {
-    font-size: clamp(2.25rem, 1rem + 2.2vw, 2.75rem);
-  }
 }
 
+/* The headline is one sentence that opens with its number. The number is set
+   very large, in the place a cover gives to its title; the rest of the
+   sentence reads on under it. */
 h1 {
-  max-width: 26ch;
-  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.125rem);
-  font-weight: 680;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
   text-wrap: balance;
+}
+
+.headline__figure {
+  display: block;
+  margin-bottom: 0.1em;
+  font-size: clamp(3.5rem, 1.75rem + 8vw, 6.75rem);
+  font-weight: 720;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
 }
 
 .lead__sub {
@@ -751,6 +817,34 @@ h3 {
   fill: var(--series);
 }
 
+/* The weeks the headline counts, in the signal colour. */
+.series--recent {
+  fill: var(--cover-recent);
+}
+
+/* Once, when the page opens, the columns rise from the baseline. */
+@media (prefers-reduced-motion: no-preference) {
+  .curve__svg.is-intro .series {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .curve__svg.is-intro .series--recent {
+    animation-delay: 0.12s;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* On the cover the chart needs no rule of its own above it. */
+.cover .curve__head {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .grid {
   stroke: var(--rule);
   stroke-width: 1;
@@ -777,10 +871,6 @@ h3 {
 .leader {
   stroke: var(--ink-2);
   stroke-width: 1;
-}
-
-.recent-band {
-  fill: var(--recent-wash);
 }
 
 .cross {
@@ -830,8 +920,7 @@ h3 {
 }
 
 .key--recent {
-  background: var(--recent-wash);
-  box-shadow: inset 0 0 0 1px var(--recent);
+  background: var(--cover-recent);
 }
 
 .curve__note {
@@ -923,6 +1012,10 @@ table.plain {
 /* Without scripts there are no figures to show, and no rule for them either. */
 .figures:empty {
   display: none;
+}
+
+.cover .figures {
+  border-top: 1px solid var(--rule);
 }
 
 .figures > div {
@@ -1366,6 +1459,25 @@ table.plain {
   font-size: 0.9375rem;
 }
 
+/* The donation section stands on a warm ground: it is the one place where the
+   page asks the reader for something. */
+.support {
+  padding-block: clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--warm);
+}
+
+.support > h2 {
+  padding-top: 0;
+  border-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 79rem) {
+  .support {
+    border-radius: 6px;
+  }
+}
+
 .support-lead {
   font-size: 1.25rem;
   font-weight: 650;
@@ -1498,6 +1610,24 @@ table.plain {
 }
 
 @media print {
+  /* Backgrounds are not printed, so the cover goes back to dark on white. */
+  .cover {
+    --paper: #fff;
+    --ink: #000;
+    --ink-2: #333;
+    --rule: #999;
+    --link: #000;
+    --series: #555;
+    background: none;
+    color: #000;
+  }
+
+  .series--recent,
+  .key--recent {
+    fill: #000;
+    background: #000;
+  }
+
   .masthead {
     position: static;
   }

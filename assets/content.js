@@ -33,6 +33,15 @@ export function covidContext(set, T) {
   });
 }
 
+/**
+ * Splits a headline into the number it opens with and the rest of the sentence,
+ * so the number can be set large. Headlines that do not open with it stay whole.
+ * @returns [figure, rest]
+ */
+export function headlineParts({ headline: sentence, figure }) {
+  return figure && sentence.startsWith(`${figure} `) ? [figure, sentence.slice(figure.length + 1)] : ['', sentence];
+}
+
 /** Headline, the sentence under it, optional context and an optional note, for one virus. */
 export function headline(virus, set, T) {
   const g = set.global;
@@ -41,6 +50,8 @@ export function headline(virus, set, T) {
     const change = covidChange(g, T);
     return {
       headline: g.cases28 > 0 ? T.tn('covid.headline', g.cases28, { date: to }) : T.t('covid.headline.none', { date: to }),
+      // The number the headline opens with, so the page can set it large.
+      figure: g.cases28 > 0 ? T.number(g.cases28) : '',
       sub: change ? T.t(`covid.change.${change.direction}`, { percent: change.percent, previous: T.number(g.casesPrev28) }) : '',
       context: covidContext(set, T),
       note: T.t('covid.caveat'),
@@ -52,6 +63,7 @@ export function headline(virus, set, T) {
   const added = latest.reduce((sum, r) => sum + r.added, 0);
   return {
     headline: n > 0 ? T.tn('mers.headline', n) : T.t('mers.headline.none'),
+    figure: n > 0 ? T.number(n) : '',
     sub: latest.length ? T.tn('mers.subline', added, { country: T.fmt.list.format(names), week: T.date(latest[0].week) }) : '',
     context: '',
     note: '',

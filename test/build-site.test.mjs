@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { resolveAddresses, renderPage, structuredData, sitemap, llmsTxt, PAGES } from '../scripts/build-site.mjs';
-import { support, covidContext, answers } from '../assets/content.js';
+import { support, covidContext, answers, headline, headlineParts } from '../assets/content.js';
 import { createText } from '../assets/format.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -88,7 +88,8 @@ test('titles, descriptions and headlines carry the current figures in the page i
   const english = renderPage(template, page(''), context);
   assert.match(english, /<title>Coronavirus Tracker – COVID-19 and MERS Cases by Country<\/title>/);
   assert.match(english, /<meta name="description" content="236,453 COVID-19 cases reported worldwide in the 28 days to 6 Dec 2026, and 4 MERS cases in the last 90 days\./);
-  assert.match(english, /<h1 id="headline">236,453 COVID-19 cases reported worldwide in the 28 days to 6(?:\u00a0| )Dec(?:\u00a0| )2026<\/h1>/);
+  // The headline is one sentence; the number it opens with is marked up to be set large.
+  assert.match(english, /<h1 id="headline"><span class="headline__figure">236,453<\/span> COVID-19 cases reported worldwide in the 28 days to 6(?:\u00a0| )Dec(?:\u00a0| )2026<\/h1>/);
   assert.match(english, /<details open><summary><h3>How many MERS cases are there\?<\/h3><\/summary><p>4 MERS cases were reported worldwide in the last 90 days, and 14 in 2026\. Since 2012, 2,649 cases have been reported in 27 countries\./);
   // One country accounts for most of the world figure, and the page says so.
   assert.match(english, /<p class="lead__context" id="lead-context">Most of them come from one country: Brazil reported 164,667 \(70%\)\.<\/p>/);
@@ -97,13 +98,13 @@ test('titles, descriptions and headlines carry the current figures in the page i
 
   const mers = renderPage(template, page('mers/'), context);
   assert.match(mers, /<title>MERS Tracker – Latest MERS-CoV Cases and Map by Country<\/title>/);
-  assert.match(mers, /<h1 id="headline">4 MERS cases worldwide in the last 90 days<\/h1>/);
+  assert.match(mers, /<h1 id="headline"><span class="headline__figure">4<\/span> MERS cases worldwide in the last 90 days<\/h1>/);
   assert.match(mers, /id="tab-mers"[^>]*aria-selected="true"/);
   assert.match(mers, /<h2 id="about-heading">What MERS is<\/h2>/);
 
   const italian = renderPage(template, page('it/mers/'), context);
   assert.match(italian, /<title>MERS Tracker – Casi di MERS-CoV per paese, mappa e dati<\/title>/);
-  assert.match(italian, /<h1 id="headline">4 casi di MERS nel mondo negli ultimi 90 giorni<\/h1>/);
+  assert.match(italian, /<h1 id="headline"><span class="headline__figure">4<\/span> casi di MERS nel mondo negli ultimi 90 giorni<\/h1>/);
   assert.match(italian, /<h2 id="answers-heading" data-i18n="qa\.heading">Domande e risposte<\/h2>/);
   assert.match(italian, /data-lang="it" aria-pressed="true"/);
   assert.match(italian, /<a id="lang-en" href="\/mers\/"/);
@@ -140,6 +141,16 @@ test('the headline says when one country accounts for much of the world figure',
   assert.equal(covidContext(world(1000, [240, 200]), T), '');
   assert.equal(covidContext(world(0, [null, null]), T), '');
   assert.equal(covidContext(world(1000, [700]), createText('it')), 'La maggior parte viene da un solo paese: Brasile, con 700 casi (70%).');
+});
+
+test('a headline without a number stays whole', () => {
+  const T = createText('en');
+  const none = { ...sets.mers, recent: [], global: { ...sets.mers.global, casesLast90Days: 0 } };
+  const text = headline('mers', none, T);
+  assert.deepEqual(headlineParts(text), ['', 'No MERS cases worldwide in the last 90 days']);
+  assert.deepEqual(headlineParts(headline('mers', sets.mers, T)), ['4', 'MERS cases worldwide in the last 90 days']);
+  const html = renderPage(template, page('mers/'), { ...context, sets: { ...sets, mers: none } });
+  assert.match(html, /<h1 id="headline">No MERS cases worldwide in the last 90 days<\/h1>/);
 });
 
 test('early in a year, MERS cases this year read as "none so far", not as "0"', () => {

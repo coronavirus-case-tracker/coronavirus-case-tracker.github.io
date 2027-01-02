@@ -7,8 +7,8 @@
   <title>Coronavirus Tracker – COVID-19 and MERS Cases by Country</title>
   <meta name="description" content="Independent, automatically updated overview of COVID-19 and MERS: latest cases and deaths by country, maps and trends, from official WHO and ECDC sources.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f1f3f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1c1f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0d2f36" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f343c" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-  <header class="masthead">
+  <header class="masthead cover">
     <div class="wrap masthead__row">
       <div class="brand">
         <a class="brand__name" href="./"><img class="brand__mark" src="assets/favicon.svg" alt="" width="24" height="24">Coronavirus Tracker</a>
@@ -38,7 +38,7 @@
         <button type="button" data-lang="en" aria-pressed="true" lang="en"><abbr title="English">EN</abbr></button>
         <button type="button" data-lang="it" aria-pressed="false" lang="it"><abbr title="Italiano">IT</abbr></button>
       </div>
-      <a class="button" href="#support" data-i18n="nav.donate">Donate</a>
+      <a class="button button--signal" href="#support" data-i18n="nav.donate">Donate</a>
     </div>
     <nav class="subnav" aria-label="On this page" data-i18n-label="nav.label">
       <div class="wrap subnav__row">
@@ -57,7 +57,7 @@
   </header>
 
   <main id="main">
-    <div class="lead wrap">
+    <div class="cover cover--lead"><div class="lead wrap">
       <p class="status" id="status" role="status" data-i18n="status.loading">Loading the latest data…</p>
       <div id="notices"></div>
       <noscript><p class="notice">This page needs JavaScript to show the figures. The official sources are listed below.</p></noscript>
@@ -78,10 +78,10 @@
           <span class="tab__spark" id="tab-mers-spark" aria-hidden="true"></span>
         </button>
       </div>
-    </div>
+    </div></div>
 
     <div id="detail" role="tabpanel" aria-labelledby="tab-covid">
-      <section class="wrap needs-data" aria-labelledby="headline">
+      <section class="cover cover--end needs-data" aria-labelledby="headline"><div class="wrap">
         <div class="hero">
           <div class="hero__text">
             <h1 id="headline">COVID-19 and MERS cases worldwide</h1>
@@ -122,7 +122,7 @@
 
         <h2 id="figures-heading" class="visually-hidden" data-i18n="figures.heading">Key figures</h2>
         <dl class="figures" id="figures"></dl>
-      </section>
+      </div></section>
 
       <section class="wrap section needs-data" id="risk-section" aria-labelledby="risk-heading">
         <div class="section__head">
@@ -360,7 +360,7 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer cover">
     <div class="wrap">
       <p data-i18n="footer.independent">Coronavirus Tracker is an independent project. It is not an official source and does not give medical advice.</p>
       <ul class="footer__links">

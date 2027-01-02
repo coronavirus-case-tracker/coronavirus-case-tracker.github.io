@@ -100,8 +100,12 @@ test('while the data loads, what follows it waits below the first screen', () =>
   // Otherwise the terms and the footer show at the top and jump down when the
   // figures are drawn, which search engines count against the page.
   const css = read('assets/styles.css');
-  assert.match(css, /body:not\(\.is-ready\):not\(\.has-error\) #detail \{\s*min-height: 100vh;/);
-  assert.match(html, /<div id="detail"[^>]*>\s*<section class="wrap needs-data"/);
+  assert.match(html, /<div id="detail"[^>]*>\s*<section class="cover cover--end needs-data"/);
+  // While it waits, the top of the cover fills the screen. The height is on the
+  // block that stays in place, not on the panel under it, which moves when the tabs appear.
+  assert.match(html, /<main id="main">\s*<div class="cover cover--lead">/);
+  assert.match(css, /body:not\(\.is-ready\):not\(\.has-error\) \.cover--lead \{\s*min-height: 100vh;/);
+  assert.doesNotMatch(css, /#detail \{[^}]*(min-height|background)/);
   const after = html.slice(html.indexOf('id="support"'));
   assert.doesNotMatch(after, /needs-data/, 'nothing after the panel depends on the data');
 });

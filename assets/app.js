@@ -4,7 +4,7 @@
 
 import { LANGUAGES, DEFAULT_LANGUAGE } from './i18n.js';
 import { createText, LOCALES } from './format.js';
-import { headline as headlineText, answers, support, pagePath, FACT_SHEETS } from './content.js';
+import { headline as headlineText, headlineParts, answers, support, pagePath, FACT_SHEETS } from './content.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DAY = 86_400_000;
@@ -246,7 +246,11 @@ function renderStatus() {
 
 function renderHeadline() {
   const text = headlineText(state.virus, current(), T);
-  setHeading($('#headline'), text.headline);
+  // The number the sentence opens with is set large; the sentence stays one sentence.
+  const [figure, rest] = headlineParts(text);
+  const heading = $('#headline');
+  setHeading(heading, rest);
+  if (figure) heading.prepend(h('span', { class: 'headline__figure' }, figure), ' ');
   $('#subline').textContent = text.sub;
   for (const [id, words] of [['#lead-context', text.context], ['#lead-note', text.note]]) {
     const node = $(id);
@@ -259,7 +263,7 @@ function renderHeadline() {
 // Weekly curve
 // ---------------------------------------------------------------------------
 
-const curve = { width: 0, index: null };
+const curve = { width: 0, index: null, drawn: false };
 
 /** Weekly values of the virus being shown, from its first week to the latest. */
 function weeklySeries() {
@@ -327,18 +331,23 @@ function renderCurve() {
     svg.append(s('text', { class: 'tick', x: margin.left + 2, y: y(v) - 4 }, v >= 10_000 ? fmt.tick.format(v) : number(v)));
   }
 
-  // The recent period the headline talks about.
+  // The series: a filled step outline, a column per week. The recent weeks the
+  // headline talks about are drawn in the signal colour.
   const recentFrom = Math.max(0, count - RECENT_WEEKS[virus]);
-  svg.append(s('rect', {
-    class: 'recent-band', x: x(recentFrom), y: margin.top,
-    width: Math.max(3, x(count) - x(recentFrom)), height: plotH,
-  }));
-
-  // The series: one filled step outline, a column per week.
-  let d = `M${x(0)},${base}`;
-  for (let i = 0; i < count; i++) d += `V${y(values[i]).toFixed(1)}H${x(i + 1).toFixed(1)}`;
-  d += `V${base}Z`;
-  svg.append(s('path', { class: 'series', d }));
+  const outline = (from, to) => {
+    let d = `M${x(from).toFixed(1)},${base}`;
+    for (let i = from; i < to; i++) d += `V${y(values[i]).toFixed(1)}H${x(i + 1).toFixed(1)}`;
+    return `${d}V${base}Z`;
+  };
+  const columns = [
+    s('path', { class: 'series', d: outline(0, recentFrom) }),
+    s('path', { class: 'series series--recent', d: outline(recentFrom, count) }),
+  ];
+  // The first time the chart is drawn, its columns rise from the baseline.
+  host.classList.toggle('is-intro', !curve.drawn);
+  if (!curve.drawn) for (const path of columns) path.style.transformOrigin = `0 ${base}px`;
+  curve.drawn = true;
+  svg.append(...columns);
   svg.append(s('line', { class: 'axis', x1: margin.left, x2: width - margin.right, y1: base, y2: base }));
 
   // Time ticks: months on a one-year view, years on the long view.
