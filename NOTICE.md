@@ -29,6 +29,14 @@ The files in `test/fixtures` whose names start with `covid_`, and `ref_country.j
 
 No text from WHO or ECDC publications is stored in this repository. The sentences in `test/fixtures/don.json` and the two ECDC pages there are stand-ins written for the tests.
 
+## Population figures: World Bank
+
+`assets/population.json` holds the population of each country for 2025, copied on 2 January 2027 from the World Bank's World Development Indicators ([Population, total](https://data.worldbank.org/indicator/SP.POP.TOTL), indicator `SP.POP.TOTL`). The site uses it to express COVID-19 cases per 100,000 people.
+
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the World Bank as the source and link to the licence.
+- **What this project changes:** the figures are copied as they are, for the countries and territories in WHO's data. The World Bank does not list about twenty small territories; the site shows no rate for them.
+- The file is a snapshot, not refreshed by the workflow. Population changes slowly, and the page says which year the figures are for.
+
 ## Base map
 
 `assets/world.json` holds country outlines from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, taken from the `world-atlas` package and projected by `scripts/build-map.mjs`. `world-atlas` is under the ISC licence:

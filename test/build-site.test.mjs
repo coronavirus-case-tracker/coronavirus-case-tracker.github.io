@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { resolveAddresses, renderPage, structuredData, sitemap, llmsTxt, PAGES } from '../scripts/build-site.mjs';
-import { support } from '../assets/content.js';
+import { support, covidContext, answers } from '../assets/content.js';
 import { createText } from '../assets/format.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,7 +89,9 @@ test('titles, descriptions and headlines carry the current figures in the page i
   assert.match(english, /<title>Coronavirus Tracker – COVID-19 and MERS Cases by Country<\/title>/);
   assert.match(english, /<meta name="description" content="236,453 COVID-19 cases reported worldwide in the 28 days to 6 Dec 2026, and 4 MERS cases in the last 90 days\./);
   assert.match(english, /<h1 id="headline">236,453 COVID-19 cases reported worldwide in the 28 days to 6(?:\u00a0| )Dec(?:\u00a0| )2026<\/h1>/);
-  assert.match(english, /<h3>How many MERS cases are there\?<\/h3><p>4 MERS cases were reported worldwide in the last 90 days, and 14 in 2026\. Since 2012, 2,649 cases have been reported in 27 countries\./);
+  assert.match(english, /<details open><summary><h3>How many MERS cases are there\?<\/h3><\/summary><p>4 MERS cases were reported worldwide in the last 90 days, and 14 in 2026\. Since 2012, 2,649 cases have been reported in 27 countries\./);
+  // One country accounts for most of the world figure, and the page says so.
+  assert.match(english, /<p class="lead__context" id="lead-context">Most of them come from one country: Brazil reported 164,667 \(70%\)\.<\/p>/);
   assert.match(english, /Brazil \(164,667\), United Kingdom \(14,188\)/);
   assert.match(english, /<p[^>]*id="lead-note">Many countries have reduced testing/);
 
@@ -124,6 +126,28 @@ test('structured data describes the page, both datasets and the questions answer
   for (const question of structuredData(page('it/'), context, T)['@graph'][4].mainEntity) {
     assert.ok(html.includes(`<h3>${question.name}</h3>`), question.name);
   }
+});
+
+test('the headline says when one country accounts for much of the world figure', () => {
+  const T = createText('en');
+  const world = (cases28, shares) => ({
+    global: { cases28 },
+    countries: shares.map((n, i) => ({ name: `Place ${i}`, iso2: i === 0 ? 'BR' : null, cases28: n })),
+  });
+  assert.equal(covidContext(world(1000, [700, 200, null]), T), 'Most of them come from one country: Brazil reported 700 (70%).');
+  assert.equal(covidContext(world(1000, [300, 250]), T), 'The largest share comes from one country: Brazil reported 300 (30%).');
+  // Below a quarter it is not worth a sentence; nor when nothing was reported.
+  assert.equal(covidContext(world(1000, [240, 200]), T), '');
+  assert.equal(covidContext(world(0, [null, null]), T), '');
+  assert.equal(covidContext(world(1000, [700]), createText('it')), 'La maggior parte viene da un solo paese: Brasile, con 700 casi (70%).');
+});
+
+test('early in a year, MERS cases this year read as "none so far", not as "0"', () => {
+  const mers = { ...sets.mers, year: 2027, global: { ...sets.mers.global, casesThisYear: 0 } };
+  const answer = (lang) => answers({ covid: null, mers }, createText(lang)).find((item) => /MERS/.test(item.q)).a;
+  assert.match(answer('en'), /^4 MERS cases were reported worldwide in the last 90 days, and none so far in 2027\. Since 2012, 2,649 cases/);
+  assert.match(answer('it'), /nel 2027 finora nessuno\. Dal 2012/);
+  assert.doesNotMatch(answer('en'), /\b0 in 2027/);
 });
 
 test('the donation section says who gets the money, or that donations are not set up', () => {

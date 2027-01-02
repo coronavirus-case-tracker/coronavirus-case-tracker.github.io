@@ -129,8 +129,9 @@ function latestCumulative(rows, what) {
  * @param input.totalCases      cumulative cases per place and world for recent weeks, with DIM_GEO_CODE_TYPE
  * @param input.totalDeaths     cumulative deaths per place and world for recent weeks
  * @param input.refCountry      WHO country list (REF_COUNTRY rows)
+ * @param input.recentWeeks     how many of the newest weeks are kept per place, for the small charts
  */
-export function buildCovid({ globalCases, globalDeaths, countryCases, countryDeaths, totalCases, totalDeaths, refCountry = [] }) {
+export function buildCovid({ globalCases, globalDeaths, countryCases, countryDeaths, totalCases, totalDeaths, refCountry = [], recentWeeks = 26 }) {
   const warnings = [];
   const cases = weeklySeries(globalCases, 'WHO COVID-19 weekly cases');
   const deathsRaw = weeklySeries(globalDeaths, 'WHO COVID-19 weekly deaths');
@@ -145,6 +146,8 @@ export function buildCovid({ globalCases, globalDeaths, countryCases, countryDea
   const latestWeek = weekAt(count - 1);
   const lastFour = new Set([0, 1, 2, 3].map((k) => weekAt(count - 1 - k)));
   const previousFour = new Set([4, 5, 6, 7].map((k) => weekAt(count - 1 - k)));
+  // The newest weeks, oldest first: each place's weekly cases are published for these.
+  const recent = Array.from({ length: Math.min(recentWeeks, count) }, (_, k) => weekAt(count - Math.min(recentWeeks, count) + k));
 
   const byYear = {};
   for (let i = 0; i < count; i++) {
@@ -193,6 +196,9 @@ export function buildCovid({ globalCases, globalDeaths, countryCases, countryDea
       deaths28: windowSum(d, lastFour),
       deathsPrev28: windowSum(d, previousFour),
       lastReport: newest(c),
+      // Weekly cases in the newest weeks, oldest first; null is a week without a report.
+      // Left out for places that sent nothing in that time.
+      ...(recent.some((week) => c?.has(week)) ? { weekly: recent.map((week) => c.get(week) ?? null) } : {}),
     });
   }
   countries.sort((a, b) => (b.cases28 ?? -1) - (a.cases28 ?? -1) || b.cases - a.cases || a.name.localeCompare(b.name));

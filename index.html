@@ -64,17 +64,17 @@
 
       <div class="tabs needs-data" id="tabs" role="tablist" aria-label="Virus" data-i18n-label="tabs.label">
         <button type="button" class="tab" role="tab" id="tab-covid" data-virus="covid" aria-controls="detail" aria-selected="true">
-          <span class="tab__name">COVID-19</span>
-          <span class="tab__value" id="tab-covid-value"></span>
-          <span class="tab__unit" id="tab-covid-unit"></span>
-          <span class="tab__trend" id="tab-covid-trend"></span>
+          <span class="tab__text">
+            <span class="tab__name">COVID-19</span>
+            <span class="tab__summary" id="tab-covid-summary"></span>
+          </span>
           <span class="tab__spark" id="tab-covid-spark" aria-hidden="true"></span>
         </button>
         <button type="button" class="tab" role="tab" id="tab-mers" data-virus="mers" aria-controls="detail" aria-selected="false" tabindex="-1">
-          <span class="tab__name">MERS</span>
-          <span class="tab__value" id="tab-mers-value"></span>
-          <span class="tab__unit" id="tab-mers-unit"></span>
-          <span class="tab__trend" id="tab-mers-trend"></span>
+          <span class="tab__text">
+            <span class="tab__name">MERS</span>
+            <span class="tab__summary" id="tab-mers-summary"></span>
+          </span>
           <span class="tab__spark" id="tab-mers-spark" aria-hidden="true"></span>
         </button>
       </div>
@@ -82,42 +82,46 @@
 
     <div id="detail" role="tabpanel" aria-labelledby="tab-covid">
       <section class="wrap needs-data" aria-labelledby="headline">
-        <h1 id="headline">COVID-19 and MERS cases worldwide</h1>
-        <p class="lead__sub" id="subline"></p>
-        <p class="lead__note" id="lead-note" hidden></p>
+        <div class="hero">
+          <div class="hero__text">
+            <h1 id="headline">COVID-19 and MERS cases worldwide</h1>
+            <p class="lead__sub" id="subline"></p>
+            <p class="lead__context" id="lead-context" hidden></p>
+            <p class="lead__note" id="lead-note" hidden></p>
+          </div>
+
+          <figure class="curve" id="trend" aria-labelledby="curve-caption">
+            <figcaption class="curve__head">
+              <h2 id="curve-caption"></h2>
+              <span class="curve__controls">
+                <span class="seg" id="curve-measure" role="group" aria-label="Figure shown" data-i18n-label="curve.measure.label" hidden>
+                  <button type="button" data-measure="cases" aria-pressed="true" data-i18n="curve.measure.cases">Cases</button>
+                  <button type="button" data-measure="deaths" aria-pressed="false" data-i18n="curve.measure.deaths">Deaths</button>
+                </span>
+                <span class="seg" id="curve-range" role="group" aria-label="Period" data-i18n-label="curve.range.label">
+                  <button type="button" data-range="year" aria-pressed="true" data-i18n="curve.range.year">Last 12 months</button>
+                  <button type="button" data-range="all" aria-pressed="false" id="curve-range-all">Since 2020</button>
+                </span>
+              </span>
+            </figcaption>
+            <div class="curve__plot">
+              <div id="curve" class="curve__svg" tabindex="0" role="group"></div>
+              <div id="curve-tip" class="tip" role="status" hidden></div>
+            </div>
+            <ul id="curve-key" class="key-list" hidden></ul>
+            <p class="small curve__note" id="curve-note" hidden></p>
+            <details class="table-view">
+              <summary data-i18n="curve.table">Show the figures by year as a table</summary>
+              <table class="plain">
+                <thead id="years-head"></thead>
+                <tbody id="years-body" class="num-cells"></tbody>
+              </table>
+            </details>
+          </figure>
+        </div>
 
         <h2 id="figures-heading" class="visually-hidden" data-i18n="figures.heading">Key figures</h2>
         <dl class="figures" id="figures"></dl>
-      </section>
-
-      <section class="wrap section needs-data" id="trend" aria-labelledby="curve-caption">
-        <figure class="curve">
-          <figcaption class="curve__head">
-            <h2 id="curve-caption"></h2>
-            <span class="curve__controls">
-              <span class="seg" id="curve-measure" role="group" aria-label="Figure shown" data-i18n-label="curve.measure.label" hidden>
-                <button type="button" data-measure="cases" aria-pressed="true" data-i18n="curve.measure.cases">Cases</button>
-                <button type="button" data-measure="deaths" aria-pressed="false" data-i18n="curve.measure.deaths">Deaths</button>
-              </span>
-              <span class="seg" id="curve-range" role="group" aria-label="Period" data-i18n-label="curve.range.label">
-                <button type="button" data-range="year" aria-pressed="true" data-i18n="curve.range.year">Last 12 months</button>
-                <button type="button" data-range="all" aria-pressed="false" id="curve-range-all">Since 2020</button>
-              </span>
-            </span>
-          </figcaption>
-          <div class="curve__plot">
-            <div id="curve" class="curve__svg" tabindex="0" role="group"></div>
-            <div id="curve-tip" class="tip" role="status" hidden></div>
-          </div>
-          <ul id="curve-key" class="key-list" hidden></ul>
-          <details class="table-view">
-            <summary data-i18n="curve.table">Show the figures by year as a table</summary>
-            <table class="plain">
-              <thead id="years-head"></thead>
-              <tbody id="years-body" class="num-cells"></tbody>
-            </table>
-          </details>
-        </figure>
       </section>
 
       <section class="wrap section needs-data" id="risk-section" aria-labelledby="risk-heading">
@@ -174,7 +178,7 @@
           <div class="map__world" id="map-world" role="img"></div>
           <figure class="map__inset" id="map-inset-figure">
             <div id="map-inset"></div>
-            <figcaption data-i18n="mers.map.inset">Arabian Peninsula, enlarged</figcaption>
+            <figcaption id="map-inset-caption"></figcaption>
           </figure>
           <div id="map-tip" class="tip tip--map" hidden></div>
         </div>
@@ -221,12 +225,12 @@
 
       <section class="wrap section needs-data" id="about">
         <div class="pair">
-          <div>
-            <h2 id="about-heading"></h2>
+          <details class="fold" open>
+            <summary><h2 id="about-heading"></h2></summary>
             <div class="prose" id="about-body"></div>
             <p class="about-more"><a id="about-more" href="#" rel="noopener noreferrer"></a></p>
             <p class="small" data-i18n="about.disclaimer">This is general information, not medical advice.</p>
-          </div>
+          </details>
           <div>
             <h2 data-i18n="links.heading">Official sources</h2>
             <div id="links" class="links"></div>
@@ -242,8 +246,8 @@
 
     <section class="wrap section">
       <div class="pair">
-        <div id="disclaimer">
-          <h2 data-i18n="disclaimer.heading">Disclaimer</h2>
+        <details class="fold" id="disclaimer" open>
+          <summary><h2 data-i18n="disclaimer.heading">Disclaimer</h2></summary>
           <dl class="terms">
             <div>
               <dt data-i18n="disclaimer.official.t">Not an official source</dt>
@@ -294,10 +298,10 @@
               </dd>
             </div>
           </dl>
-        </div>
+        </details>
 
-        <div id="licence">
-          <h2 data-i18n="licence.heading">Licence and credits</h2>
+        <details class="fold" id="licence" open>
+          <summary><h2 data-i18n="licence.heading">Licence and credits</h2></summary>
           <dl class="terms">
             <div>
               <dt data-i18n="licence.data.t">Case data</dt>
@@ -322,6 +326,15 @@
               </dd>
             </div>
             <div>
+              <dt data-i18n="licence.population.t">Population figures</dt>
+              <dd>
+                <p data-i18n="licence.population.d">The rates per 100,000 people use population figures for 2025 from the World Bank’s World Development Indicators, under the CC BY 4.0 licence.</p>
+                <ul class="inline-links">
+                  <li><a href="https://data.worldbank.org/indicator/SP.POP.TOTL" rel="noopener noreferrer" data-i18n="licence.population.link">World Bank population data</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div>
               <dt data-i18n="licence.code.t">Software and text</dt>
               <dd>
                 <p data-i18n="licence.code.d">The software and the text written for this site are free to use, change and share under the MIT licence. The data and the material listed here keep their own terms.</p>
@@ -342,7 +355,7 @@
               </dd>
             </div>
           </dl>
-        </div>
+        </details>
       </div>
     </section>
   </main>

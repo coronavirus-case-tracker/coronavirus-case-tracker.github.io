@@ -3,8 +3,8 @@
 // never as markup.
 
 import { LANGUAGES, DEFAULT_LANGUAGE } from './i18n.js';
-import { createText } from './format.js';
-import { covidChange, headline as headlineText, answers, support, pagePath, FACT_SHEETS } from './content.js';
+import { createText, LOCALES } from './format.js';
+import { headline as headlineText, answers, support, pagePath, FACT_SHEETS } from './content.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DAY = 86_400_000;
@@ -66,6 +66,7 @@ const state = {
   sets: { covid: null, mers: null },
   world: null,
   config: null,
+  population: null,
   sort: { covid: { key: 'cases28', dir: 'desc' }, mers: { key: 'cases', dir: 'desc' } },
   range: { covid: 'year', mers: 'all' },
   measure: 'cases',
@@ -170,17 +171,10 @@ function sparkline(values) {
   return svg;
 }
 
-function tabTrend(virus, set) {
-  if (virus === 'mers') return [tn('mers.tab.trend', set.global.casesThisYear, { year: set.year })];
-  const change = covidChange(set.global, T);
-  if (!change) return [];
-  const mark = { up: '▲', down: '▼', same: '' }[change.direction];
-  return [
-    mark ? h('span', { class: 'tab__mark', 'aria-hidden': 'true' }, mark) : null,
-    t(`covid.tab.trend.${change.direction}`, { percent: change.percent }),
-  ].filter(Boolean);
-}
-
+/**
+ * The tabs choose the virus and say, in one short line each, where it stands.
+ * The headline under them carries the full sentence, so the tabs stay small.
+ */
 function renderTabs() {
   for (const virus of VIRUSES) {
     const tab = $(`#tab-${virus}`);
@@ -190,15 +184,9 @@ function renderTabs() {
     tab.tabIndex = selected ? 0 : -1;
     tab.disabled = !set;
     $('.tab__name', tab).textContent = t(`${virus}.name`);
-    $('.tab__value', tab).textContent = set
-      ? number(virus === 'covid' ? set.global.cases28 : set.global.casesLast90Days)
-      : DASH;
-    $('.tab__unit', tab).textContent = !set
-      ? t('tab.unavailable')
-      : virus === 'covid'
-        ? t('covid.tab.unit', { date: date(set.latestWeek) })
-        : t('mers.tab.unit');
-    $('.tab__trend', tab).replaceChildren(...(set ? tabTrend(virus, set) : []));
+    $('.tab__summary', tab).textContent = set
+      ? tn(`${virus}.tab.summary`, virus === 'covid' ? set.global.cases28 : set.global.casesLast90Days)
+      : t('tab.unavailable');
     $('.tab__spark', tab).replaceChildren(...(set ? [sparkline(weeklyCases(virus))] : []));
   }
   for (const button of $$('#virus-switch [data-virus]')) {
@@ -260,9 +248,11 @@ function renderHeadline() {
   const text = headlineText(state.virus, current(), T);
   setHeading($('#headline'), text.headline);
   $('#subline').textContent = text.sub;
-  const note = $('#lead-note');
-  note.textContent = text.note;
-  note.hidden = !text.note;
+  for (const [id, words] of [['#lead-context', text.context], ['#lead-note', text.note]]) {
+    const node = $(id);
+    node.textContent = words;
+    node.hidden = !words;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -404,6 +394,10 @@ function renderCurve() {
     ...(compact ? [h('li', {}, h('span', { class: 'key key--series' }), peakText)] : []),
     h('li', {}, h('span', { class: 'key key--recent' }), recentText),
   );
+  // WHO's newest weeks are revised as late reports arrive.
+  const note = $('#curve-note');
+  note.hidden = virus !== 'covid';
+  note.textContent = note.hidden ? '' : t('covid.curve.note');
 
   // Hover and keyboard readout.
   const cross = s('line', { class: 'cross', y1: margin.top, y2: base, visibility: 'hidden' });
@@ -611,13 +605,27 @@ function renderRecent() {
 // Map
 // ---------------------------------------------------------------------------
 
-/** Colour steps: cases in the latest 28 days for COVID-19, cases since 2012 for MERS. */
+/**
+ * Colour steps: cases in the latest 28 days for COVID-19, cases since 2012 for MERS.
+ * For COVID-19 a place that reported no cases ("z") is told apart from one that
+ * sent no report at all (0): the first is a figure, the second is a gap.
+ */
 const BINS = {
-  covid: ({ cases28: n }) => (n >= 100_000 ? 5 : n >= 10_000 ? 4 : n >= 1000 ? 3 : n >= 100 ? 2 : n >= 1 ? 1 : 0),
+  covid: ({ cases28: n }) =>
+    n >= 100_000 ? 5 : n >= 10_000 ? 4 : n >= 1000 ? 3 : n >= 100 ? 2 : n >= 1 ? 1 : n === 0 ? 'z' : 0,
   mers: ({ cases: n }) => (n >= 1000 ? 5 : n >= 100 ? 4 : n >= 10 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0),
 };
+const LEGEND_STEPS = { covid: [5, 4, 3, 2, 1, 'z', 0], mers: [5, 4, 3, 2, 1, 0] };
 const SMALL_AREA = 60; // px² at map scale; below this a filled outline is too small to see
-const PENINSULA = ['682', '784', '634', '048', '414', '512', '887', '400', '422'];
+/**
+ * The part of the world that is enlarged beside the map, given by the places
+ * at its edges: Europe for COVID-19, where many small countries report, and
+ * the Arabian Peninsula for MERS, where most cases are.
+ */
+const CLOSE_UP = {
+  covid: { places: ['620', '372', '246', '196', '804'], pad: 16 },
+  mers: { places: ['682', '784', '634', '048', '414', '512', '887', '400', '422'], pad: 13 },
+};
 
 function mapTipLines(country) {
   if (state.virus === 'covid') {
@@ -733,22 +741,24 @@ function renderMap() {
   setHeading($('#map-heading'), tv('map.heading'));
   $('#map-legend-title').textContent = tv('map.legend', { date: to });
   $('#map-legend').replaceChildren(
-    ...[5, 4, 3, 2, 1, 0].map((step) => h('li', {}, h('span', { class: `swatch b${step}` }), h('span', {}, tv(`map.bin.${step}`)))),
+    ...LEGEND_STEPS[virus].map((step) => h('li', {}, h('span', { class: `swatch b${step}` }), h('span', {}, tv(`map.bin.${step}`)))),
     ...(virus === 'mers' ? [h('li', {}, h('span', { class: 'swatch swatch--ring' }), h('span', {}, t('mers.map.recent')))] : []),
   );
   $('#map-note').textContent = tv('map.note');
 
-  // The Arabian Peninsula is enlarged for MERS, where most cases are.
+  // One region is enlarged beside the world map (see CLOSE_UP).
+  const { places, pad } = CLOSE_UP[virus];
+  const points = places.map((code) => world.points[code]).filter(Boolean);
   const inset = $('#map-inset-figure');
-  inset.hidden = virus !== 'mers';
+  inset.hidden = points.length < 2;
   frame.classList.toggle('map--single', inset.hidden);
+  frame.dataset.virus = virus;
+  $('#map-inset-caption').textContent = tv('map.inset');
 
   redrawMarks = [drawMap($('#map-world'), [0, 0, world.width, world.height], tip, frame)];
   if (!inset.hidden) {
-    const points = PENINSULA.map((code) => world.points[code]).filter(Boolean);
     const xs = points.map((p) => p[0]);
     const ys = points.map((p) => p[1]);
-    const pad = 13;
     const box = [
       Math.min(...xs) - pad,
       Math.min(...ys) - pad,
@@ -771,6 +781,8 @@ const COLUMNS = {
     { key: 'name', type: 'name', label: () => t('table.country'), first: 'asc' },
     { key: 'region', type: 'text', label: () => t('table.region'), first: 'asc', class: 'wide-only' },
     { key: 'cases28', type: 'count', label: () => t('covid.table.cases28'), first: 'desc' },
+    { key: 'rate28', type: 'rate', label: () => t('covid.table.rate'), first: 'desc', class: 'roomy-only' },
+    { key: 'weekly', type: 'spark', label: () => t('covid.table.trend', { weeks: number(current().recentWeeks ?? 26) }), class: 'roomy-only' },
     { key: 'deaths28', type: 'count', label: () => t('covid.table.deaths28'), first: 'desc' },
     { key: 'cases', type: 'count', label: () => t('covid.table.cases'), first: 'desc' },
     { key: 'deaths', type: 'count', label: () => t('covid.table.deaths'), first: 'desc', class: 'wide-only' },
@@ -789,6 +801,54 @@ const COLUMNS = {
 /** Marks a country as "recent": it reported in the latest 28 days (COVID-19) or had cases in the last 12 months (MERS). */
 const isRecent = (country) => (state.virus === 'covid' ? country.cases28 !== null : country.casesLast12Months > 0);
 
+/** Cases in the latest 28 days per 100,000 people, or null without a report or a population figure. */
+function rate28(country) {
+  const people = state.population?.values?.[country.iso3];
+  return country.cases28 === null || !(people > 0) ? null : (country.cases28 / people) * 100_000;
+}
+
+/** A rate with as many decimals as its size needs: 81, 8.1, 0.81. */
+const rateFormats = new Map();
+function formatRate(n) {
+  const digits = n >= 10 ? 0 : n >= 1 ? 1 : 2;
+  const key = `${state.lang}:${digits}`;
+  if (!rateFormats.has(key)) {
+    rateFormats.set(key, new Intl.NumberFormat(LOCALES[state.lang] ?? LOCALES[DEFAULT_LANGUAGE], { maximumFractionDigits: digits }));
+  }
+  return rateFormats.get(key).format(n);
+}
+
+/**
+ * A country's weekly cases as small columns, oldest week first, each country on
+ * its own scale. A week without a report leaves a gap; a week with no cases
+ * leaves a mark on the baseline.
+ */
+function countrySpark(weekly, latestWeek) {
+  const peakIndex = weekly.reduce((best, v, i) => ((v ?? -1) > (weekly[best] ?? -1) ? i : best), 0);
+  const peak = Math.max(1, weekly[peakIndex] ?? 0);
+  const height = 20;
+  const step = 3;
+  let d = '';
+  weekly.forEach((v, i) => {
+    if (v === null) return;
+    const bar = Math.max(1, (Math.max(0, v) / peak) * (height - 1));
+    d += `M${i * step},${height}v${-bar.toFixed(1)}h${step - 0.8}v${bar.toFixed(1)}z`;
+  });
+  const end = Date.parse(`${latestWeek}T00:00:00Z`);
+  const weekOf = (i) => new Date(end - (weekly.length - 1 - i) * WEEK).toISOString().slice(0, 10);
+  const svg = s('svg', {
+    class: 'spark',
+    viewBox: `0 0 ${weekly.length * step} ${height}`,
+    width: weekly.length * step,
+    height,
+    role: 'img',
+    'aria-label': t('covid.table.trend.label', { n: number(weekly[peakIndex] ?? 0), week: date(weekOf(peakIndex)) }),
+    focusable: 'false',
+  });
+  svg.append(s('path', { d }));
+  return svg;
+}
+
 function renderTable() {
   const { virus } = state;
   const data = current();
@@ -796,8 +856,12 @@ function renderTable() {
   const columns = COLUMNS[virus];
   const region = (c) => (c.region ? t(`region.${c.region}`) : t('region.none'));
   const read = (c, column) =>
-    column.type === 'name' ? countryName(c) : column.key === 'region' ? region(c) : c[column.key] ?? null;
-  const classes = (column, extra) => [column.type === 'count' ? 'num' : column.type === 'date' ? 'date' : null, column.class, extra].filter(Boolean).join(' ') || null;
+    column.type === 'name' ? countryName(c)
+      : column.key === 'region' ? region(c)
+        : column.type === 'rate' ? rate28(c)
+          : c[column.key] ?? null;
+  const numeric = (column) => column.type === 'count' || column.type === 'rate';
+  const classes = (column, extra) => [numeric(column) ? 'num' : column.type === 'date' ? 'date' : null, column.class, extra].filter(Boolean).join(' ') || null;
 
   setHeading($('#table-heading'), tv('table.heading'));
   $('#country-recent-label').textContent = tv('table.recentOnly');
@@ -805,10 +869,12 @@ function renderTable() {
   $('#country-head').replaceChildren(
     h('tr', {},
       ...columns.map((column) => {
+        // A column of small charts has nothing to sort by.
+        if (column.type === 'spark') return h('th', { scope: 'col', class: classes(column) }, column.label());
         const active = sort.key === column.key;
+        const mark = h('span', { class: 'sort-mark', 'aria-hidden': 'true' }, active ? (sort.dir === 'asc' ? '▲' : '▼') : '');
         const button = h('button', { type: 'button', 'aria-label': t('table.sort', { column: column.label() }) },
-          column.label(),
-          h('span', { class: 'sort-mark', 'aria-hidden': 'true' }, active ? (sort.dir === 'asc' ? '▲' : '▼') : ''),
+          ...(numeric(column) ? [mark, column.label()] : [column.label(), mark]),
         );
         button.addEventListener('click', () => {
           state.sort[virus] = { key: column.key, dir: active ? (sort.dir === 'asc' ? 'desc' : 'asc') : column.first };
@@ -857,6 +923,13 @@ function renderTable() {
           if (column.type === 'count') {
             return h('td', { class: classes(column, value ? null : 'is-zero') }, value === null ? DASH : number(value));
           }
+          if (column.type === 'rate') {
+            return h('td', { class: classes(column, value ? null : 'is-zero') }, value === null ? DASH : formatRate(value));
+          }
+          if (column.type === 'spark') {
+            return h('td', { class: classes(column, value ? null : 'is-zero') },
+              value ? countrySpark(value, data.latestWeek) : h('span', { title: t('covid.table.trend.none') }, DASH));
+          }
           if (column.type === 'date') return h('td', { class: classes(column, value ? null : 'is-zero') }, value ? date(value) : DASH);
           return h('td', { class: classes(column) }, value);
         }),
@@ -877,11 +950,14 @@ function renderTable() {
   const note = $('#country-note');
   if (virus === 'covid') {
     const { unassigned } = data.global;
+    const weeks = number(data.recentWeeks ?? 26);
     note.replaceChildren(
-      t('covid.table.note', { date: date(data.latestWeek), weeks: number(data.recentWeeks ?? 26) }),
+      t('covid.table.note', { date: date(data.latestWeek), weeks }),
       unassigned?.cases > 0
         ? ` ${t('covid.table.unassigned', { cases: number(unassigned.cases), deaths: number(unassigned.deaths) })}`
         : '',
+      data.countries.some((c) => c.weekly) ? ` ${t('covid.table.note.trend', { weeks })}` : '',
+      state.population?.year ? ` ${t('covid.table.note.rate', { year: state.population.year })}` : '',
       ' ',
       t('source.who'),
     );
@@ -907,10 +983,44 @@ function renderAbout() {
   more.href = FACT_SHEETS[state.virus];
 }
 
+/**
+ * On a narrow screen the long, secondary parts of the page (answers, background,
+ * terms) start closed and open on a tap, so the figures are not pages away from
+ * the footer. On a wide screen, and without scripts, they are simply open.
+ */
+const NARROW = window.matchMedia('(max-width: 47.99rem)');
+
 function renderAnswers() {
   $('#answers-list').replaceChildren(
-    ...answers(state.sets, T).map((item) => h('div', {}, h('h3', {}, item.q), h('p', {}, item.a))),
+    ...answers(state.sets, T).map((item) =>
+      h('details', { open: !NARROW.matches }, h('summary', {}, h('h3', {}, item.q)), h('p', {}, item.a)),
+    ),
   );
+}
+
+/** Opens whatever is folded at, around or inside the element with this id. */
+function reveal(id) {
+  const target = id ? document.getElementById(id) : null;
+  if (!target) return;
+  for (const fold of [target.closest('details'), ...$$('details', target), target.matches('details') ? target : null]) {
+    if (fold && !fold.classList.contains('table-view')) fold.open = true;
+  }
+}
+
+function setUpFolds() {
+  if (NARROW.matches) for (const fold of $$('details.fold')) fold.open = false;
+  reveal(location.hash.slice(1));
+  window.addEventListener('hashchange', () => reveal(location.hash.slice(1)));
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"]');
+    if (link) reveal(link.getAttribute('href').slice(1));
+    // On a wide screen the headings are headings, not switches.
+    const summary = event.target.closest?.('.fold > summary, .answers summary');
+    if (summary && !NARROW.matches) event.preventDefault();
+  });
+  window.addEventListener('beforeprint', () => {
+    for (const fold of $$('details.fold, .answers details')) fold.open = true;
+  });
 }
 
 /** Links marked for one virus are shown with that virus; the rest are always shown. */
@@ -1099,21 +1209,24 @@ async function start() {
     $('#country-search').focus();
   });
 
-  const [covid, mers, world, config] = await Promise.allSettled([
+  const [covid, mers, world, config, population] = await Promise.allSettled([
     getJson(BASE + DATA_FILES.covid),
     getJson(BASE + DATA_FILES.mers),
     getJson(`${BASE}assets/world.json`),
     getJson(`${BASE}site.config.json`),
+    getJson(`${BASE}assets/population.json`),
   ]);
   const usable = (result) =>
     result.status === 'fulfilled' && result.value?.global && Array.isArray(result.value?.countries) ? result.value : null;
   state.sets = { covid: usable(covid), mers: usable(mers) };
   state.config = config.status === 'fulfilled' ? config.value : null;
   state.world = world.status === 'fulfilled' ? world.value : null;
+  state.population = population.status === 'fulfilled' ? population.value : null;
 
   state.virus = [asked.virus, ...VIRUSES].find((virus) => state.sets[virus]) ?? VIRUSES[0];
   writeAddress();
 
+  setUpFolds();
   if (!current()) {
     renderAll();
     showLoadError();
@@ -1157,6 +1270,15 @@ function watchScroll() {
     for (const [id, link] of links) {
       if (id === active) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
+    }
+    // On a phone the links do not all fit: keep the current one in view.
+    const activeLink = links.get(active);
+    const strip = $('#subnav-links');
+    if (activeLink && strip.scrollWidth > strip.clientWidth) {
+      const left = activeLink.offsetLeft - strip.offsetLeft;
+      if (left < strip.scrollLeft || left + activeLink.offsetWidth > strip.scrollLeft + strip.clientWidth - 24) {
+        strip.scrollTo({ left: Math.max(0, left - 16) });
+      }
     }
   }, { rootMargin: '-25% 0px -60% 0px' });
   for (const id of links.keys()) {

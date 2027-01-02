@@ -21,7 +21,7 @@ const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => ({
 }));
 
 test('each virus has the same set of texts where the page needs both', () => {
-  const shared = ['name', 'tab.unit', 'curve.caption.cases', 'curve.what.cases', 'curve.range.all', 'map.heading', 'map.label', 'map.legend', 'map.note', 'table.heading', 'table.recentOnly', 'table.count_one', 'table.count_other', 'about.heading', 'about.more'];
+  const shared = ['name', 'tab.summary_one', 'tab.summary_other', 'map.inset', 'curve.caption.cases', 'curve.what.cases', 'curve.range.all', 'map.heading', 'map.label', 'map.legend', 'map.note', 'table.heading', 'table.recentOnly', 'table.count_one', 'table.count_other', 'about.heading', 'about.more'];
   const numbered = [...[0, 1, 2, 3, 4, 5].map((n) => `map.bin.${n}`), ...[1, 2, 3, 4, 5, 6].map((n) => `about.${n}`)];
   for (const virus of ['covid', 'mers']) {
     for (const key of [...shared, ...numbered]) assert.ok(messages.en[`${virus}.${key}`], `${virus}.${key}`);
@@ -64,6 +64,22 @@ test('when donations are switched on, both languages say who receives the money'
     assert.ok(donation.purpose[lang]?.trim().length > 40, `purpose (${lang})`);
     if (donation.button) assert.ok(donation.button[lang]?.trim(), `button (${lang})`);
   }
+});
+
+test('the population figures are whole numbers for three-letter country codes', () => {
+  const population = JSON.parse(read('assets/population.json'));
+  assert.ok(Number.isInteger(population.year) && population.year >= 2024);
+  assert.match(population.source.licence, /CC BY 4\.0/);
+  const entries = Object.entries(population.values);
+  assert.ok(entries.length > 200);
+  for (const [code, people] of entries) {
+    assert.match(code, /^[A-Z]{3}$/, code);
+    assert.ok(Number.isInteger(people) && people > 0, code);
+  }
+  // Spot checks against the source, to catch a shifted or mistyped list.
+  assert.equal(population.values.BRA, 212812405);
+  assert.equal(population.values.ITA, 58943146);
+  assert.equal(population.values.TUV, 9492);
 });
 
 test('no test depends on the figures in the published data', () => {

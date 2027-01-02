@@ -224,7 +224,10 @@ async function buildCovidData({ source, previous, refCountry, checkedAt, allowLa
   ]);
   const loaded = await attempt('covid-load-date-unavailable', warnings, () => loadDate(covid.loaded));
 
-  const built = buildCovid({ globalCases, globalDeaths, countryCases, countryDeaths, totalCases, totalDeaths, refCountry });
+  const built = buildCovid({
+    globalCases, globalDeaths, countryCases, countryDeaths, totalCases, totalDeaths, refCountry,
+    recentWeeks: COVID_RECENT_WEEKS,
+  });
   const next = {
     schema: 1,
     notice: NOTICE,

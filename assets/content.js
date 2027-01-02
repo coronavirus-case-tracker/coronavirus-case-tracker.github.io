@@ -15,7 +15,25 @@ export function covidChange(g, T) {
   return { direction: change >= 0.005 ? 'up' : change <= -0.005 ? 'down' : 'same', percent: T.fmt.change.format(Math.abs(change)) };
 }
 
-/** Headline, the sentence under it and an optional note, for one virus. */
+/**
+ * When one country accounts for a large part of the world's COVID-19 cases in
+ * the latest 28 days, the sentence that says so. A world figure that is mostly
+ * one country's reporting reads very differently from a worldwide rise.
+ */
+export function covidContext(set, T) {
+  const world = set.global.cases28;
+  const top = set.countries.reduce((best, c) => ((c.cases28 ?? 0) > (best?.cases28 ?? 0) ? c : best), null);
+  if (!top || !(world > 0)) return '';
+  const share = top.cases28 / world;
+  if (share < 0.25) return '';
+  return T.t(share >= 0.5 ? 'covid.context.most' : 'covid.context.top', {
+    country: T.countryName(top),
+    n: T.number(top.cases28),
+    share: T.fmt.change.format(share),
+  });
+}
+
+/** Headline, the sentence under it, optional context and an optional note, for one virus. */
 export function headline(virus, set, T) {
   const g = set.global;
   if (virus === 'covid') {
@@ -24,6 +42,7 @@ export function headline(virus, set, T) {
     return {
       headline: g.cases28 > 0 ? T.tn('covid.headline', g.cases28, { date: to }) : T.t('covid.headline.none', { date: to }),
       sub: change ? T.t(`covid.change.${change.direction}`, { percent: change.percent, previous: T.number(g.casesPrev28) }) : '',
+      context: covidContext(set, T),
       note: T.t('covid.caveat'),
     };
   }
@@ -34,6 +53,7 @@ export function headline(virus, set, T) {
   return {
     headline: n > 0 ? T.tn('mers.headline', n) : T.t('mers.headline.none'),
     sub: latest.length ? T.tn('mers.subline', added, { country: T.fmt.list.format(names), week: T.date(latest[0].week) }) : '',
+    context: '',
     note: '',
   };
 }
@@ -78,7 +98,8 @@ export function answers(sets, T) {
   if (mers) {
     const g = mers.global;
     const parts = [
-      T.t('qa.mers.cases.a', {
+      // Early in a year there may be nothing to count yet: "none so far" reads better than "0".
+      T.t(g.casesThisYear > 0 ? 'qa.mers.cases.a' : 'qa.mers.cases.a.none', {
         recent: T.number(g.casesLast90Days),
         thisYear: T.number(g.casesThisYear),
         year: mers.year,
@@ -113,8 +134,7 @@ export function answers(sets, T) {
   return list;
 }
 
-/** Address of a view inside the site: "", "mers/", "it/" or "it/mers/". */
-const inLanguage = (value, lang) => (value && typeof value === 'object' ? value[lang] || value.en || '' : value || '');
+const inLanguage =(value, lang) => (value && typeof value === 'object' ? value[lang] || value.en || '' : value || '');
 
 /**
  * What the donation section says: who receives the money, what it is for and
@@ -137,4 +157,5 @@ export function support(config, T) {
   };
 }
 
+/** Address of a view inside the site: "", "mers/", "it/" or "it/mers/". */
 export const pagePath = (lang, virus) => `${lang === 'en' ? '' : `${lang}/`}${virus === 'covid' ? '' : `${virus}/`}`;

@@ -31,8 +31,11 @@
   --recent: #b86e00;
   --recent-wash: rgba(184, 110, 0, 0.16);
 
-  /* Sequential teal, light to dark, for 1 / 2–9 / 10–99 / 100–999 / 1,000+ */
+  /* Sequential teal, light to dark, for 1 / 2–9 / 10–99 / 100–999 / 1,000+.
+     b0 is the land with nothing to show; bz, the palest teal, is a place that
+     reported and had no cases. */
   --b0: #dfe5e3;
+  --bz: #bcd9d8;
   --b1: #7fb3b4;
   --b2: #519a9e;
   --b3: #2a7d85;
@@ -59,6 +62,7 @@
 
     /* The same hue, stepped for the dark surface: more cases, further from the surface */
     --b0: #1b2b2e;
+    --bz: #1f474e;
     --b1: #2c6d77;
     --b2: #3f8892;
     --b3: #59a5ad;
@@ -188,6 +192,10 @@ body:not(.is-ready):not(.has-error) #detail {
     min-height: 0;
   }
 
+  .hero {
+    display: block;
+  }
+
   .tabs,
   #trend,
   #map,
@@ -230,14 +238,20 @@ body:not(.is-ready):not(.has-error) #detail {
   min-height: 2.75rem;
 }
 
+/* The links scroll sideways when they do not fit beside the virus switch, as on
+   a phone. The strip fades out at its right edge, so a link that is cut off
+   reads as "there is more" and not as a mistake. */
 .subnav__links {
   display: flex;
   gap: 0.25rem 1.5rem;
   min-width: 0;
+  padding-right: 1.5rem;
   overflow-x: auto;
   scrollbar-width: none;
   font-size: 0.9375rem;
   white-space: nowrap;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
 }
 
 .subnav__links::-webkit-scrollbar {
@@ -404,12 +418,14 @@ body:not(.is-ready):not(.has-error) #detail {
   max-width: var(--measure);
 }
 
-/* The two viruses side by side, each with its headline number. The one shown
-   in detail below is filled, like the pressed side of the language switch. */
+/* The two viruses side by side, each with one short line on where it stands.
+   The one shown in detail below is filled, like the pressed side of the
+   language switch. The full sentence is the headline under the tabs, so the
+   tabs stay small and the figure is not said twice. */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   border: 1px solid var(--ink);
   border-radius: 4px;
   overflow: hidden;
@@ -417,17 +433,24 @@ body:not(.is-ready):not(.has-error) #detail {
 
 .tab {
   appearance: none;
-  display: grid;
-  align-content: start;
-  gap: 0.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   margin: 0;
-  padding: 0.75rem 1rem 0.875rem;
+  padding: 0.625rem 1rem;
   border: 0;
   background: none;
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.tab__text {
+  display: grid;
+  gap: 0.0625rem;
+  min-width: 0;
 }
 
 .tab + .tab {
@@ -456,38 +479,19 @@ body:not(.is-ready):not(.has-error) #detail {
 .tab__name {
   font-size: 1.0625rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 
-.tab__value {
-  font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
-  font-weight: 620;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+.tab__summary {
+  font-size: 0.875rem;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
-}
-
-.tab__unit {
-  font-size: 0.875rem;
-  line-height: 1.3;
-}
-
-.tab__trend {
-  margin-top: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.tab__mark {
-  margin-right: 0.375rem;
-  font-size: 0.6875rem;
-  vertical-align: 0.08em;
 }
 
 /* The last 52 weeks at a glance, in the tab's own text colour. */
 .tab__spark {
-  display: block;
-  margin-top: 0.625rem;
+  flex: none;
+  width: 7rem;
 }
 
 .tab__spark svg {
@@ -502,8 +506,37 @@ body:not(.is-ready):not(.has-error) #detail {
   opacity: 0.6;
 }
 
-h1 {
+@media (max-width: 35.99rem) {
+  .tab {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .tab__spark {
+    display: none;
+  }
+}
+
+/* The headline and the weekly chart share the first screen: side by side where
+   there is room, the chart under the headline otherwise. */
+.hero {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 2.5rem) clamp(2rem, 5vw, 4rem);
   margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+@media (min-width: 62rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* In half the width the headline steps down a size, to stay within four lines. */
+  .hero h1 {
+    font-size: clamp(2.25rem, 1rem + 2.2vw, 2.75rem);
+  }
+}
+
+h1 {
   max-width: 26ch;
   font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.125rem);
   font-weight: 680;
@@ -517,6 +550,12 @@ h1 {
   max-width: var(--measure);
   font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
   line-height: 1.4;
+}
+
+/* What the headline figure is mostly made of, when one country dominates it. */
+.lead__context {
+  margin-top: 0.5rem;
+  max-width: var(--measure);
 }
 
 .lead__note {
@@ -570,6 +609,61 @@ h3 {
 @media (min-width: 56rem) {
   .pair {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+/* Sections that fold: the heading is the switch. They are open wherever there
+   is room; on a narrow screen they start closed (the script closes them), so
+   the long background and legal text does not stand between the figures and
+   the end of the page. */
+.fold > summary,
+.answers summary {
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker,
+.answers summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .fold > summary,
+  .answers summary {
+    cursor: pointer;
+  }
+
+  /* A chevron at the right of the heading says it opens; it turns when open. */
+  .fold > summary h2,
+  .answers summary h3 {
+    position: relative;
+    padding-right: 2rem;
+  }
+
+  .fold > summary h2::after,
+  .answers summary h3::after {
+    content: '';
+    position: absolute;
+    right: 0.3rem;
+    top: 0.3em;
+    width: 0.5em;
+    height: 0.5em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  /* The section headings have a rule and some space above their text. */
+  .fold > summary h2::after {
+    top: calc(1rem + 0.25em);
+  }
+
+  .fold[open] > summary h2::after,
+  .answers details[open] summary h3::after {
+    transform: translateY(0.25em) rotate(-135deg);
+  }
+
+  .fold:not([open]) > summary h2 {
+    margin-bottom: 0;
   }
 }
 
@@ -740,6 +834,10 @@ h3 {
   box-shadow: inset 0 0 0 1px var(--recent);
 }
 
+.curve__note {
+  margin-top: 0.5rem;
+}
+
 .table-view {
   margin-top: 0.75rem;
   font-size: 0.9375rem;
@@ -820,6 +918,11 @@ table.plain {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: clamp(1.5rem, 4vw, 2.5rem);
   border-top: 2px solid var(--ink);
+}
+
+/* Without scripts there are no figures to show, and no rule for them either. */
+.figures:empty {
+  display: none;
 }
 
 .figures > div {
@@ -963,6 +1066,17 @@ table.plain {
   }
 }
 
+/* Europe needs more room than the Arabian Peninsula to be worth enlarging. */
+@media (min-width: 60rem) {
+  .map[data-virus='covid'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  }
+}
+
+.map[data-virus='covid'] .map__inset {
+  max-width: 26rem;
+}
+
 .map.map--single {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -995,6 +1109,7 @@ table.plain {
 }
 
 .b0 { fill: var(--b0); background: var(--b0); }
+.bz { fill: var(--bz); background: var(--bz); }
 .b1 { fill: var(--b1); background: var(--b1); }
 .b2 { fill: var(--b2); background: var(--b2); }
 .b3 { fill: var(--b3); background: var(--b3); }
@@ -1148,13 +1263,8 @@ table.plain {
   color: var(--ink);
 }
 
-/* In number columns the sort mark sits before the label, so labels and figures share a right edge. */
-.countries thead th.num button {
-  display: inline-flex;
-  flex-direction: row-reverse;
-  align-items: baseline;
-}
-
+/* In number columns the sort mark comes before the label, so labels and figures
+   share a right edge, also when the label wraps onto two lines. */
 .countries thead th.num .sort-mark {
   margin: 0 0.25rem 0 0;
 }
@@ -1188,6 +1298,20 @@ table.plain {
   color: var(--ink-2);
 }
 
+/* A country's recent weeks as small columns. */
+.spark {
+  display: inline-block;
+  vertical-align: -0.25em;
+  fill: var(--series);
+}
+
+/* Columns that only fit on a large screen. */
+@media (max-width: 63.99rem) {
+  .roomy-only {
+    display: none;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .wide-only {
     display: none;
@@ -1217,7 +1341,7 @@ table.plain {
   }
 }
 
-.answers > div {
+.answers > details {
   padding-block: 0.875rem;
   border-top: 1px solid var(--rule);
 }
@@ -1322,6 +1446,10 @@ table.plain {
     gap: 0.5rem 0.75rem;
   }
 
+  .subnav__links {
+    gap: 0.25rem 1.125rem;
+  }
+
   .brand__name {
     gap: 0.375rem;
     font-size: 1.0625rem;
@@ -1381,7 +1509,8 @@ table.plain {
     display: none;
   }
 
-  .wide-only {
+  .wide-only,
+  .roomy-only {
     display: table-cell;
   }
 

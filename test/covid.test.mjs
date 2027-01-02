@@ -60,6 +60,11 @@ test('a place that sent no report is not shown as zero', () => {
   // Italy last reported in week 4: nothing in the last four weeks.
   assert.deepEqual([italy.cases28, italy.casesPrev28, italy.deaths28, italy.lastReport], [null, 7, null, week(4)]);
   assert.deepEqual([kosovo.cases28, kosovo.lastReport, kosovo.deaths], [null, null, null]);
+  // Weekly cases for the small charts: oldest week first, null where nothing was reported,
+  // a reported zero kept as zero, and no list at all for a place that sent nothing.
+  assert.deepEqual(austria.weekly, [null, null, 4, null, null, null, 0, 5, null, 25]);
+  assert.deepEqual(italy.weekly, [null, null, null, null, 7, null, null, null, null, null]);
+  assert.equal('weekly' in kosovo, false);
   assert.deepEqual([global.places, global.reporting28, global.withCases28], [3, 1, 1]);
   // Sorted by recent cases, places without a report last.
   assert.deepEqual(countries.map((c) => c.m49), ['040', '380', '412']);

@@ -228,6 +228,7 @@ export function renderPage(template, page, context) {
     const text = headline(virus, set, T);
     html = fill(html, 'headline', escape(text.headline));
     html = fill(html, 'subline', escape(text.sub));
+    if (text.context) html = fill(html, 'lead-context', escape(text.context), { show: true });
     if (text.note) html = fill(html, 'lead-note', escape(text.note), { show: true });
     const status = [
       T.t('status.checked', { checked: T.fmt.dateTime.format(new Date(set.checkedAt)) }),
@@ -238,7 +239,10 @@ export function renderPage(template, page, context) {
   html = fill(
     html,
     'answers-list',
-    answers(sets, T).map(({ q, a }) => `\n          <div><h3>${escape(q)}</h3><p>${escape(a)}</p></div>`).join('') + '\n        ',
+    // Open, so the answers show without scripts; on a narrow screen the page's script closes them.
+    answers(sets, T)
+      .map(({ q, a }) => `\n          <details open><summary><h3>${escape(q)}</h3></summary><p>${escape(a)}</p></details>`)
+      .join('') + '\n        ',
   );
   // The donation section: who receives the money and where the button leads.
   const donate = support(context.config, T);

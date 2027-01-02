@@ -65,7 +65,7 @@ The list of institutional links lives in the same file. A link with `"for": "cov
 | MERS: global deaths, WHO risk level, list of bulletins | [WHO Disease Outbreak News](https://www.who.int/emergencies/disease-outbreak-news) | The `www.who.int` content API. WHO publishes no machine-readable MERS death counts, so the death toll and the risk level are read from the text of the newest bulletin that states them. |
 | MERS: risk level for the EU/EEA | [ECDC monthly MERS-CoV update](https://www.ecdc.europa.eu/en/public-health-events/2012-EIP-00049) | The newest update page. |
 
-Everything on the page is derived from those. For COVID-19, "28 days" means the four newest weeks in WHO's data, and the change is measured against the four weeks before them. For MERS, yearly and 90-day figures come from the weekly cumulative totals. A week counts in the year in which it ends.
+Everything on the page is derived from those. For COVID-19, "28 days" means the four newest weeks in WHO's data, and the change is measured against the four weeks before them. Each country's weekly cases for the newest 26 weeks are kept too, for the small charts in the table; a week without a report is stored as `null`, never as zero. For MERS, yearly and 90-day figures come from the weekly cumulative totals. A week counts in the year in which it ends.
 
 The two viruses are updated independently. If one cannot be read or fails its checks, its published file stays as it is and the other is still updated and published.
 
@@ -106,7 +106,8 @@ To be warned when something breaks, point an uptime monitor at `/health.json` an
 
 - WHO refreshes its data about once a week, and its COVID-19 figures run two to three weeks behind. Checking every six hours does not make the figures newer than WHO's.
 - Many countries no longer test for or report every COVID-19 case, and many send no reports at all. A country without a report is shown with a dash, never with a zero.
-- The COVID-19 map shows reported cases, not rates per inhabitant.
+- The COVID-19 map shows reported cases, not rates per inhabitant. The country table gives cases per 100,000 people, from a snapshot of World Bank population figures in `assets/population.json` that is not refreshed automatically; about twenty small territories have no figure there and show no rate.
+- A rate per inhabitant does not make countries comparable either: it still depends on how much each country tests and reports.
 - WHO dates each MERS case to a week, which can be earlier than the day the case was announced.
 - MERS deaths are available worldwide only, not per country.
 - Reading MERS deaths and risk levels from text depends on WHO's and ECDC's wording. A change of wording does not produce a wrong number: the old value stays, flagged as such.
@@ -137,6 +138,7 @@ assets/content.js     sentences made from the data: headlines, questions and ans
 assets/i18n.js        interface text in English and Italian
 assets/styles.css     styles, light and dark
 assets/world.json     pre-projected country outlines (built by scripts/build-map.mjs)
+assets/population.json  population per country, for rates per 100,000 people (World Bank snapshot)
 site.config.json      donation details, institutional links, who runs the site
 data/covid.json       the published data (written by the workflow)
 data/mers.json
