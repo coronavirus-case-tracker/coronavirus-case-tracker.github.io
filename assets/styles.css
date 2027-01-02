@@ -1509,9 +1509,15 @@ table.plain {
     display: none;
   }
 
-  .wide-only,
-  .roomy-only {
+  th.wide-only,
+  td.wide-only,
+  th.roomy-only,
+  td.roomy-only {
     display: table-cell;
+  }
+
+  span.roomy-only {
+    display: inline;
   }
 
   .section {

@@ -956,8 +956,11 @@ function renderTable() {
       unassigned?.cases > 0
         ? ` ${t('covid.table.unassigned', { cases: number(unassigned.cases), deaths: number(unassigned.deaths) })}`
         : '',
-      data.countries.some((c) => c.weekly) ? ` ${t('covid.table.note.trend', { weeks })}` : '',
-      state.population?.year ? ` ${t('covid.table.note.rate', { year: state.population.year })}` : '',
+      // These two explain columns that only show on a large screen, so they show there only.
+      h('span', { class: 'roomy-only' },
+        data.countries.some((c) => c.weekly) ? ` ${t('covid.table.note.trend', { weeks })}` : '',
+        state.population?.year ? ` ${t('covid.table.note.rate', { year: state.population.year })}` : '',
+      ),
       ' ',
       t('source.who'),
     );
