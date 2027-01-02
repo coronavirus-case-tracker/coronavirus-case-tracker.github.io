@@ -55,6 +55,17 @@ test('the page carries the disclaimer and the licence, and the footer links to b
   assert.match(footer, /href="#licence"/);
 });
 
+test('when donations are switched on, both languages say who receives the money', () => {
+  const { donation } = JSON.parse(read('site.config.json'));
+  if (!donation.url) return;
+  assert.match(donation.url, /^https:\/\/[^\s"<>]+$/);
+  for (const lang of ['en', 'it']) {
+    assert.ok(donation.recipient[lang]?.trim(), `recipient (${lang})`);
+    assert.ok(donation.purpose[lang]?.trim().length > 40, `purpose (${lang})`);
+    if (donation.button) assert.ok(donation.button[lang]?.trim(), `button (${lang})`);
+  }
+});
+
 test('no test depends on the figures in the published data', () => {
   // The workflow runs the tests before every update. A test that read data/
   // and expected particular numbers would fail as soon as WHO published new

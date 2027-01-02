@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { resolveAddresses, renderPage, structuredData, sitemap, llmsTxt, PAGES } from '../scripts/build-site.mjs';
+import { support } from '../assets/content.js';
 import { createText } from '../assets/format.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -123,6 +124,36 @@ test('structured data describes the page, both datasets and the questions answer
   for (const question of structuredData(page('it/'), context, T)['@graph'][4].mainEntity) {
     assert.ok(html.includes(`<h3>${question.name}</h3>`), question.name);
   }
+});
+
+test('the donation section says who gets the money, or that donations are not set up', () => {
+  const donation = {
+    url: 'https://example.org/give?to=tracker&x=1',
+    recipient: { en: 'Example Organisation', it: 'Organizzazione Esempio' },
+    purpose: { en: 'For the servers.', it: 'Per i server.' },
+  };
+  const body = (html) => /<div id="support-body"[^>]*>(.*?)<\/div>/s.exec(html)[1];
+
+  // Not set up: every page says so, in its language.
+  assert.equal(body(renderPage(template, page(''), context)), '<p>Donations are not set up yet. This site does not collect money or payment details.</p>');
+  assert.match(body(renderPage(template, page('it/'), { ...context, config: { donation: { url: '', recipient: {} } } })), /^<p>Le donazioni non sono ancora attive\./);
+  // An address that is not https, or no recipient, counts as not set up.
+  assert.equal(support({ donation: { ...donation, url: 'http://example.org/give' } }, createText('en')), null);
+  assert.equal(support({ donation: { ...donation, url: 'javascript:alert(1)' } }, createText('en')), null);
+  assert.equal(support({ donation: { ...donation, url: 'https://example.org/"><script>' } }, createText('en')), null);
+  assert.equal(support({ donation: { ...donation, recipient: { en: '', it: '' } } }, createText('en')), null);
+
+  // Set up: recipient first, then the purpose, the button and the note.
+  const english = body(renderPage(template, page('mers/'), { ...context, config: { donation } }));
+  assert.equal(
+    english,
+    '<p class="support-lead">Donations go to Example Organisation.</p><p>For the servers.</p>' +
+      '<p><a class="button button--large" href="https://example.org/give?to=tracker&amp;x=1" rel="noopener noreferrer">Donate to Example Organisation</a></p>' +
+      '<p class="small">The button opens the recipient’s own donation page. This site does not handle money or payment details.</p>',
+  );
+  const italian = body(renderPage(template, page('it/'), { ...context, config: { donation: { ...donation, button: { en: 'Give', it: 'Dona ora' } } } }));
+  assert.match(italian, /<p class="support-lead">Le donazioni vanno a Organizzazione Esempio\.<\/p><p>Per i server\.<\/p>/);
+  assert.match(italian, />Dona ora<\/a>/);
 });
 
 test('the sitemap and the summary for AI assistants list every page', () => {

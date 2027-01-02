@@ -4,7 +4,7 @@
 
 import { LANGUAGES, DEFAULT_LANGUAGE } from './i18n.js';
 import { createText } from './format.js';
-import { covidChange, headline as headlineText, answers, pagePath, FACT_SHEETS } from './content.js';
+import { covidChange, headline as headlineText, answers, support, pagePath, FACT_SHEETS } from './content.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DAY = 86_400_000;
@@ -932,20 +932,19 @@ function renderLinks() {
 }
 
 function renderSupport() {
-  const donation = state.config?.donation ?? {};
-  const url = safeUrl(donation.url);
-  const recipient = localised(donation.recipient);
   const body = $('#support-body');
-
-  if (!url || !recipient) {
+  const text = support(state.config, T);
+  if (!text) {
     body.replaceChildren(h('p', {}, t('support.unset')));
     return;
   }
   body.replaceChildren(
-    h('p', { class: 'support-lead' }, t('support.recipient', { recipient })),
-    localised(donation.purpose) ? h('p', {}, localised(donation.purpose)) : null,
-    h('p', {}, external(url, t('support.cta', { recipient }), { class: 'button button--large' })),
-    h('p', { class: 'small' }, t('support.external')),
+    ...[
+      h('p', { class: 'support-lead' }, text.lead),
+      text.purpose ? h('p', {}, text.purpose) : null,
+      h('p', {}, external(text.url, text.label, { class: 'button button--large' })),
+      h('p', { class: 'small' }, text.note),
+    ].filter(Boolean),
   );
 }
 

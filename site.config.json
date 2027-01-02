@@ -2,9 +2,13 @@
   "siteUrl": "auto",
   "repository": "auto",
   "donation": {
-    "url": "",
-    "recipient": { "en": "", "it": "" },
-    "purpose": { "en": "", "it": "" }
+    "url": "https://ko-fi.com/thecoronavirustracker",
+    "recipient": { "en": "the person who runs Coronavirus Tracker", "it": "chi gestisce Coronavirus Tracker" },
+    "purpose": {
+      "en": "They support the time it takes to keep this site running and accurate. Coronavirus Tracker is a private project, not a charity, and it is not affiliated with the World Health Organization: a donation is a tip to the person who maintains it, not a contribution to health care.",
+      "it": "Sostengono il tempo necessario a tenere il sito attivo e corretto. Coronavirus Tracker è un progetto privato, non un ente benefico, e non è affiliato all’Organizzazione mondiale della sanità: una donazione è un contributo a chi lo gestisce, non un aiuto all’assistenza sanitaria."
+    },
+    "button": { "en": "Donate on Ko-fi", "it": "Dona su Ko-fi" }
   },
   "publisher": { "en": "", "it": "" },
   "indexNowKey": "ea0faebfab3a4c2107b57bce22da9c3a",

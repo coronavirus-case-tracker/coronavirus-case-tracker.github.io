@@ -114,4 +114,27 @@ export function answers(sets, T) {
 }
 
 /** Address of a view inside the site: "", "mers/", "it/" or "it/mers/". */
+const inLanguage = (value, lang) => (value && typeof value === 'object' ? value[lang] || value.en || '' : value || '');
+
+/**
+ * What the donation section says: who receives the money, what it is for and
+ * where the button leads. Null while donations are not set up, which is the
+ * case until the configuration gives both an https address and a recipient.
+ *
+ * @param config  site.config.json
+ */
+export function support(config, T) {
+  const donation = config?.donation ?? {};
+  const url = typeof donation.url === 'string' && /^https:\/\/[^\s"<>]+$/i.test(donation.url) ? donation.url : null;
+  const recipient = inLanguage(donation.recipient, T.lang);
+  if (!url || !recipient) return null;
+  return {
+    url,
+    lead: T.t('support.recipient', { recipient }),
+    purpose: inLanguage(donation.purpose, T.lang),
+    label: inLanguage(donation.button, T.lang) || T.t('support.cta', { recipient }),
+    note: T.t('support.external'),
+  };
+}
+
 export const pagePath = (lang, virus) => `${lang === 'en' ? '' : `${lang}/`}${virus === 'covid' ? '' : `${virus}/`}`;

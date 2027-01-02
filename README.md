@@ -43,11 +43,14 @@ Edit `site.config.json`:
 "donation": {
   "url": "https://example.org/donate",
   "recipient": { "en": "Example Organisation", "it": "Organizzazione Esempio" },
-  "purpose":   { "en": "What the money is used for.", "it": "A cosa servono i fondi." }
+  "purpose":   { "en": "What the money is used for.", "it": "A cosa servono i fondi." },
+  "button":    { "en": "Donate on Example", "it": "Dona su Example" }
 }
 ```
 
-The button opens `url` and the page always states who receives the money. The site itself never handles payments. While `url` or `recipient` is empty, the donation section says donations are not set up yet.
+The button opens `url` and the page always states who receives the money. The site itself never handles payments. While `url` or `recipient` is empty, the donation section says donations are not set up yet. `button` is optional: without it the button reads "Donate to" followed by the recipient. `url` must start with `https://`.
+
+Say plainly who the recipient is. If it is a person and not an organisation, say so in `purpose`, so that nobody takes the button for a donation to a charity or to the health agencies the site cites.
 
 The list of institutional links lives in the same file. A link with `"for": "covid"` or `"for": "mers"` is shown only with that virus; a link without `for` is always shown.
 

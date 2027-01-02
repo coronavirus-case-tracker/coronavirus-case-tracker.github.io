@@ -26,7 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES, DEFAULT_LANGUAGE } from '../assets/i18n.js';
 import { createText } from '../assets/format.js';
-import { headline, answers, pagePath, FACT_SHEETS } from '../assets/content.js';
+import { headline, answers, support, pagePath, FACT_SHEETS } from '../assets/content.js';
 import { siteHealth, serialiseHealth, updaterResult } from './lib/health.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -173,7 +173,7 @@ export function structuredData(page, { siteUrl, sets }, T) {
  *
  * @param template  index.html
  * @param page      { lang, virus, path }
- * @param context   { siteUrl, base, sets: { covid, mers } }
+ * @param context   { siteUrl, base, sets: { covid, mers }, config: site.config.json }
  */
 export function renderPage(template, page, context) {
   const { siteUrl, base, sets } = context;
@@ -239,6 +239,20 @@ export function renderPage(template, page, context) {
     html,
     'answers-list',
     answers(sets, T).map(({ q, a }) => `\n          <div><h3>${escape(q)}</h3><p>${escape(a)}</p></div>`).join('') + '\n        ',
+  );
+  // The donation section: who receives the money and where the button leads.
+  const donate = support(context.config, T);
+  html = fill(
+    html,
+    'support-body',
+    donate
+      ? [
+          `<p class="support-lead">${escape(donate.lead)}</p>`,
+          donate.purpose ? `<p>${escape(donate.purpose)}</p>` : '',
+          `<p><a class="button button--large" href="${escape(donate.url)}" rel="noopener noreferrer">${escape(donate.label)}</a></p>`,
+          `<p class="small">${escape(donate.note)}</p>`,
+        ].join('')
+      : `<p>${escape(T.t('support.unset'))}</p>`,
   );
   html = fill(html, 'about-heading', escape(T.t(`${virus}.about.heading`)));
   html = fill(
@@ -309,7 +323,7 @@ export async function build(
   const base = addresses.siteUrl ? new URL(addresses.siteUrl).pathname : '/';
   const sets = {};
   for (const virus of VIRUSES) sets[virus] = await read(`data/${virus}.json`).catch(() => null);
-  const context = { siteUrl: addresses.siteUrl, base, sets };
+  const context = { siteUrl: addresses.siteUrl, base, sets, config };
 
   await rm(out, { recursive: true, force: true });
   await mkdir(join(out, 'data'), { recursive: true });
